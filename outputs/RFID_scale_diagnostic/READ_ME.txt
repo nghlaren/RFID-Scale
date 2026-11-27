@@ -1,5 +1,9 @@
 RFID scale diagnostic firmware — 2026-11-05
 
+LEGACY TARGET: STM32F407VE. The current PCB and future firmware target
+STM32F103C8T6. This project is retained as a diagnostic reference only;
+it cannot be built/flashed for the F103 PCB without porting and validation.
+
 SOURCE / SCOPE
 Copy of the user-supplied RFID_scale_UART project. Original project was not edited.
 Open EWARM/Project.eww (RFID_scale.ewp, STM32F407VE).
