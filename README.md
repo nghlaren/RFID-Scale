@@ -1,19 +1,40 @@
 # RFID Scale
 
-Dự án cân 10 kg đọc tag UHF RFID, đang trong giai đoạn thiết kế và thử nghiệm. **STM32F103C8T6 là MCU đã chốt cho PCB và firmware tiếp theo.** Kho này lưu schematic, mã nguồn firmware chẩn đoán từ giai đoạn trước và tài liệu tính toán. 
-## Cấu trúc
+Tôi thiết kế cân điện tử tải tối đa **10 kg** với bước hiển thị **5 g**, kết hợp đọc tag UHF RFID để gửi khối lượng và mã hàng về máy tính. Thiết kế hiện tại dùng **STM32F103C8T6**, ADC **HX711**, module RFID **Nation** và một cổng **USB-C** cho nguồn cùng dữ liệu.
 
-- `outputs/nation_n704/pcb_RFID_scale/`: sơ đồ, PCB, thư viện footprint riêng và quy tắc DRC của thiết kế hiện hành.
-- `outputs/nation_n704/Thiet_ke_giao_tiep_N704.md`: ghi chú giao tiếp module Nation.
-- `outputs/RFID_scale_diagnostic/`: firmware chẩn đoán **cũ** cho STM32F407VE, dự án IAR EWARM và mã phân tích log. Lưu để tham khảo thuật toán và kết quả thử nghiệm; đọc `READ_ME.txt` trước khi sử dụng.
-- `docs/`: yêu cầu, sơ đồ khối, tính toán và khảo sát linh kiện. Một số tài liệu ghi lại phương án cũ; xem ngày và trạng thái trong từng tệp.
-- [`docs/images/`](docs/images/): nơi thêm ảnh thực tế của cân, PCB và các lần thử nghiệm.
+## Tổng quan
 
-## Lưu ý về phiên bản phần cứng và phần mềm
+| Khối | Vai trò |
+| --- | --- |
+| Load cell và HX711 | Thu tín hiệu khối lượng |
+| STM32F103C8T6 | Xử lý dữ liệu cân, giao tiếp với module RFID và máy tính |
+| Module Nation UHF RFID | Đọc tag và gửi dữ liệu về STM32 qua USART2 |
+| OLED | Hiển thị khối lượng tại cân |
+| USB-C | Cấp nguồn và truyền dữ liệu USB CDC tới máy tính |
 
-PCB Nation hiện hành dùng STM32F103C8T6 và đây là đích phát triển firmware từ nay. Mã nguồn STM32F103 cho PCB này **chưa có trong kho**. Firmware chẩn đoán đang lưu là dự án STM32F407VE từ giai đoạn trước; chỉ chuyển thuật toán sau khi rà lại pin, clock, USB, bộ nhớ và ngoại vi, rồi biên dịch và thử trên bo STM32F103. 
+Sơ đồ kết nối và ngân sách nguồn của phương án hiện tại nằm trong [thiết kế tích hợp Nation](docs/03b_tich_hop_Nation_15dBm.md).
 
+## Thiết kế phần cứng
 
-Mở `outputs/nation_n704/pcb_RFID_scale/pcb_RFID_scale.kicad_pro` bằng KiCad để xem thiết kế. Mở `outputs/RFID_scale_diagnostic/EWARM/Project.eww` bằng IAR Embedded Workbench để xem dự án firmware chẩn đoán.
+- [Schematic và PCB KiCad](outputs/nation_n704/pcb_RFID_scale/pcb_RFID_scale.kicad_pro) gồm các trang nguồn, MCU, HX711, USB, OLED và RFID Nation.
+- [Quy tắc DRC](outputs/nation_n704/pcb_RFID_scale/pcb_RFID_scale.kicad_dru) và [footprint USB-C riêng](outputs/nation_n704/pcb_RFID_scale/RFID_Scale.pretty/) đi cùng dự án PCB.
+- [Bảng phân chân STM32F103C8T6](docs/04_phan_chan_STM32F103C8T6.md) ghi các đường USB, USART2, HX711, OLED và nút TARE.
+- [Tính toán thiết kế](docs/02_calculations.md) và [khảo sát linh kiện](docs/03_component_selection.md) lưu giả thiết, ngân sách nguồn và lựa chọn phần cứng.
 
-Các file báo cáo cá nhân, log đo thô, bản nháp thử nghiệm, bản xuất PDF/Gerber và sản phẩm biên dịch được giữ cục bộ. Thư viện STM32 HAL/CMSIS đi kèm giữ nguyên các thông báo giấy phép của nhà cung cấp.
+Mở file `pcb_RFID_scale.kicad_pro` bằng KiCad để xem toàn bộ thiết kế.
+
+## Phiên bản PCB và firmware
+
+| Thành phần trong repo | Vi điều khiển | Mục đích |
+| --- | --- | --- |
+| `outputs/nation_n704/pcb_RFID_scale/` | **STM32F103C8T6** | PCB hiện tại và nền tảng firmware tiếp theo |
+| `outputs/RFID_scale_diagnostic/` | STM32F407VE | Firmware chẩn đoán của giai đoạn trước, dùng tham khảo thuật toán và dữ liệu thử nghiệm |
+
+Tôi giữ firmware STM32F407VE trong repo để đối chiếu quá trình phát triển. Khi chuyển sang STM32F103C8T6, phần USB, chân ngoại vi và cấu hình bộ nhớ sẽ được triển khai theo PCB hiện tại. Dự án IAR của bản chẩn đoán nằm ở `outputs/RFID_scale_diagnostic/EWARM/Project.eww`.
+
+## Cấu trúc tài liệu
+
+- [`docs/00_requirements.md`](docs/00_requirements.md): mục tiêu và yêu cầu thiết kế.
+- [`docs/01_block_diagram.md`](docs/01_block_diagram.md): sơ đồ khối.
+- [`docs/03b_tich_hop_Nation_15dBm.md`](docs/03b_tich_hop_Nation_15dBm.md): giao tiếp Nation và thiết kế nguồn ở 15 dBm.
+- [`docs/images/`](docs/images/): ảnh thực tế của cân, PCB và quá trình thử nghiệm.
