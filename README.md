@@ -10,10 +10,9 @@ Dự án cân 10 kg đọc tag UHF RFID, đang trong giai đoạn thiết kế v
 
 ## Lưu ý về phiên bản phần cứng và phần mềm
 
-PCB Nation hiện hành dùng STM32F103C8T6 và đây là đích phát triển firmware từ nay. Mã nguồn STM32F103 cho PCB này **chưa có trong kho**. Firmware chẩn đoán đang lưu là dự án STM32F407VE từ giai đoạn trước; chỉ chuyển thuật toán sau khi rà lại pin, clock, USB, bộ nhớ và ngoại vi, rồi biên dịch và thử trên bo STM32F103. Không nạp trực tiếp firmware F407 lên PCB F103.
+PCB Nation hiện hành dùng STM32F103C8T6 và đây là đích phát triển firmware từ nay. Mã nguồn STM32F103 cho PCB này **chưa có trong kho**. Firmware chẩn đoán đang lưu là dự án STM32F407VE từ giai đoạn trước; chỉ chuyển thuật toán sau khi rà lại pin, clock, USB, bộ nhớ và ngoại vi, rồi biên dịch và thử trên bo STM32F103. 
 
-Chưa xác nhận DRC cuối cùng hoặc khả năng sản xuất của PCB. Tệp Gerber cũ không được đưa vào kho để tránh dùng nhầm cho chế tạo.
 
-Mở `outputs/nation_n704/pcb_RFID_scale/pcb_RFID_scale.kicad_pro` bằng KiCad để xem thiết kế. Mở `outputs/RFID_scale_diagnostic/EWARM/Project.eww` bằng IAR Embedded Workbench để xem dự án firmware chẩn đoán. Firmware này chưa được xác nhận chạy trên phần cứng thực.
+Mở `outputs/nation_n704/pcb_RFID_scale/pcb_RFID_scale.kicad_pro` bằng KiCad để xem thiết kế. Mở `outputs/RFID_scale_diagnostic/EWARM/Project.eww` bằng IAR Embedded Workbench để xem dự án firmware chẩn đoán.
 
 Các file báo cáo cá nhân, log đo thô, bản nháp thử nghiệm, bản xuất PDF/Gerber và sản phẩm biên dịch được giữ cục bộ. Thư viện STM32 HAL/CMSIS đi kèm giữ nguyên các thông báo giấy phép của nhà cung cấp.
