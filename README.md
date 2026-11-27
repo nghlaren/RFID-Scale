@@ -1,7 +1,6 @@
 # RFID Scale
 
-Dự án cân 10 kg đọc thẻ UHF RFID, đang trong giai đoạn thiết kế và thử nghiệm. **STM32F103C8T6 là MCU đã chốt cho PCB và firmware tiếp theo.** Kho này lưu bản thiết kế KiCad hiện hành, mã nguồn firmware chẩn đoán từ giai đoạn trước và tài liệu tính toán. Các mục tiêu về độ chính xác, thời gian ổn định và tính tương thích nguồn USB chưa được xác nhận bằng thử nghiệm đầy đủ.
-
+Dự án cân 10 kg đọc tag UHF RFID, đang trong giai đoạn thiết kế và thử nghiệm. **STM32F103C8T6 là MCU đã chốt cho PCB và firmware tiếp theo.** Kho này lưu schematic, mã nguồn firmware chẩn đoán từ giai đoạn trước và tài liệu tính toán. 
 ## Cấu trúc
 
 - `outputs/nation_n704/pcb_RFID_scale/`: sơ đồ, PCB, thư viện footprint riêng và quy tắc DRC của thiết kế hiện hành.
