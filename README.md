@@ -7,6 +7,7 @@ Dự án cân 10 kg đọc tag UHF RFID, đang trong giai đoạn thiết kế v
 - `outputs/nation_n704/Thiet_ke_giao_tiep_N704.md`: ghi chú giao tiếp module Nation.
 - `outputs/RFID_scale_diagnostic/`: firmware chẩn đoán **cũ** cho STM32F407VE, dự án IAR EWARM và mã phân tích log. Lưu để tham khảo thuật toán và kết quả thử nghiệm; đọc `READ_ME.txt` trước khi sử dụng.
 - `docs/`: yêu cầu, sơ đồ khối, tính toán và khảo sát linh kiện. Một số tài liệu ghi lại phương án cũ; xem ngày và trạng thái trong từng tệp.
+- [`docs/images/`](docs/images/): nơi thêm ảnh thực tế của cân, PCB và các lần thử nghiệm.
 
 ## Lưu ý về phiên bản phần cứng và phần mềm
 
