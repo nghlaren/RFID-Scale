@@ -1,0 +1,6 @@
+(version 1)
+
+# On J5 the two front shield slots are 1.30 mm long; the rear slots are 1.70 mm.
+(rule "J5 front shield tabs to routed edge"
+    (condition "A.Type == 'Pad' && A.memberOfFootprint('J5') && A.Pad_Number == 'SH' && A.Hole_Size_Y == 1.30mm")
+    (constraint edge_clearance (min 0.20mm)))

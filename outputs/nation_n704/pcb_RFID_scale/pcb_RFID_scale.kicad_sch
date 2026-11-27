@@ -1,0 +1,677 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "42a7182d-083e-493c-9b29-75f2513d5eb4")
+	(paper "A4")
+	(lib_symbols)
+	(text "U1 cấp nguồn 3,3 V cho mạch số."
+		(exclude_from_sim no)
+		(at 19.05 152.4 0)
+		(effects
+			(font
+				(size 1.25 1.25)
+			)
+			(justify left bottom)
+		)
+		(uuid "5cfd2e46-084f-4780-9df9-6041861bee69")
+	)
+	(text "Cân RFID dùng USB-C, cảm biến lực và đầu đọc UHF"
+		(exclude_from_sim no)
+		(at 15.24 19.05 0)
+		(effects
+			(font
+				(size 2.1 2.1)
+			)
+			(justify left bottom)
+		)
+		(uuid "8900e89b-fe53-4225-9c87-52525e29ecc0")
+	)
+	(text "USB-C cấp +5V cho cân và đầu đọc. PB13 điều khiển chân EN của module."
+		(exclude_from_sim no)
+		(at 19.05 144.78 0)
+		(effects
+			(font
+				(size 1.25 1.25)
+			)
+			(justify left bottom)
+		)
+		(uuid "d8f90cc2-ab00-4934-b718-246afeee08d2")
+	)
+	(wire
+		(pts
+			(xy 175.26 133.35) (xy 229.87 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "025b9685-2cf2-47c4-809d-2c786f976ec9")
+	)
+	(wire
+		(pts
+			(xy 175.26 52.07) (xy 229.87 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "09dab5b3-59fa-46ea-a65b-e3c3b3a90f1a")
+	)
+	(wire
+		(pts
+			(xy 69.85 85.09) (xy 118.11 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0f206ae0-44ea-4db9-8a43-bb2b3568d670")
+	)
+	(wire
+		(pts
+			(xy 69.85 107.95) (xy 118.11 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "18a00b98-bfe9-4c2c-931a-8be22dd6f9fc")
+	)
+	(wire
+		(pts
+			(xy 175.26 88.9) (xy 229.87 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2606326d-c68a-468b-a222-5af639e1cd00")
+	)
+	(wire
+		(pts
+			(xy 175.26 142.24) (xy 229.87 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "26a71f10-94c5-409d-b5c6-722bd2dda78e")
+	)
+	(wire
+		(pts
+			(xy 175.26 59.69) (xy 229.87 59.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5689bc49-88b9-4690-b9c0-0c5034cb416b")
+	)
+	(wire
+		(pts
+			(xy 175.26 96.52) (xy 229.87 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "87e10027-28ca-4b44-96b1-0020e858cc8b")
+	)
+	(wire
+		(pts
+			(xy 69.85 77.47) (xy 118.11 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a570a369-49d5-4258-8954-6564722e7b5d")
+	)
+	(wire
+		(pts
+			(xy 69.85 115.57) (xy 118.11 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c7e4b9a1-222f-4488-9085-efa627505329")
+	)
+	(wire
+		(pts
+			(xy 175.26 81.28) (xy 229.87 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb31a9c4-b879-4f40-ae95-4c258ab6f527")
+	)
+	(wire
+		(pts
+			(xy 175.26 124.46) (xy 229.87 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "de50c9e1-3475-4b8c-831e-3a463042837d")
+	)
+	(sheet
+		(at 229.87 115.57)
+		(size 48.26 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "137b02d0-a3f1-472a-94e6-af355157aed5")
+		(property "Sheetname" "Display_buttons"
+			(at 229.87 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Display_Buttons.kicad_sch"
+			(at 229.87 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "OLED_SCL" bidirectional
+			(at 229.87 124.46 180)
+			(uuid "6202984a-46e9-4b10-ab00-5542fa4abd4d")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "OLED_SDA" bidirectional
+			(at 229.87 133.35 180)
+			(uuid "8d7ed003-49e0-4bfe-ab27-959b29c63197")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "BTN_TARE" output
+			(at 229.87 142.24 180)
+			(uuid "87306597-4e52-4cd4-a6fa-7ba39ba47361")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "pcb_RFID_scale"
+				(path "/42a7182d-083e-493c-9b29-75f2513d5eb4"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 118.11 40.64)
+		(size 57.15 110.49)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "4a3f08cc-e731-4857-b10e-fbbabdd556db")
+		(property "Sheetname" "MCU"
+			(at 118.11 39.37 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "MCU.kicad_sch"
+			(at 118.11 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "USB_DM" bidirectional
+			(at 118.11 77.47 180)
+			(uuid "67a19fdc-fbc8-4697-9d05-711f134a5507")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_DP" bidirectional
+			(at 118.11 85.09 180)
+			(uuid "93cf2ee6-0d7b-4858-90ac-64a866e4a97f")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "CC1_ADC" input
+			(at 118.11 107.95 180)
+			(uuid "d2b024b1-e8f3-4148-a4e4-482b2ef4c15c")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "CC2_ADC" input
+			(at 118.11 115.57 180)
+			(uuid "485b591d-2a8b-46e3-8314-890d756fb071")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "HX_SCK" output
+			(at 175.26 52.07 0)
+			(uuid "73af0f5b-3dce-4dc3-82bd-88342948037b")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "HX_DOUT" input
+			(at 175.26 59.69 0)
+			(uuid "d95e49b6-551d-4bd1-9b75-887deec033da")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "RF_TX" output
+			(at 175.26 81.28 0)
+			(uuid "56031472-c733-47db-93f8-28d6c5139a8a")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "RF_RX" input
+			(at 175.26 88.9 0)
+			(uuid "46946c1e-0c03-45d5-b6d7-551620b76541")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "RF_EN_N" output
+			(at 175.26 96.52 0)
+			(uuid "765154ee-f5da-4d6a-b899-1f76d842e1b4")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "OLED_SCL" bidirectional
+			(at 175.26 124.46 0)
+			(uuid "c8803b14-3547-4b25-9124-0541a8cc2616")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "OLED_SDA" bidirectional
+			(at 175.26 133.35 0)
+			(uuid "56e09f2b-dbc8-45bd-8bde-13c112581f76")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "BTN_TARE" input
+			(at 175.26 142.24 0)
+			(uuid "54078948-86fe-467e-9a79-b0e94374bae7")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "pcb_RFID_scale"
+				(path "/42a7182d-083e-493c-9b29-75f2513d5eb4"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 229.87 73.66)
+		(size 48.26 30.48)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5bbba739-5498-4236-8de8-062b4f6dfcc3")
+		(property "Sheetname" "Nation_RFID"
+			(at 229.87 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Nation_RFID.kicad_sch"
+			(at 229.87 105.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "RF_TX" input
+			(at 229.87 81.28 180)
+			(uuid "824d9d5c-80de-4d41-bca6-65b92c37bc26")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "RF_RX" output
+			(at 229.87 88.9 180)
+			(uuid "1b123746-b8e2-4a47-8a9a-7e911c652164")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "RF_EN_N" input
+			(at 229.87 96.52 180)
+			(uuid "1ddd6733-59c3-45b1-8e8b-15c6c45bd203")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "pcb_RFID_scale"
+				(path "/42a7182d-083e-493c-9b29-75f2513d5eb4"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 229.87 38.1)
+		(size 48.26 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ba1cc512-eb77-40a1-8bee-44bb5acfd12a")
+		(property "Sheetname" "ADC_HX711"
+			(at 229.87 36.83 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ADC_HX711.kicad_sch"
+			(at 229.87 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "HX_SCK" input
+			(at 229.87 52.07 180)
+			(uuid "07304ce5-641a-4a96-b9a2-3399657c330a")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(pin "HX_DOUT" output
+			(at 229.87 59.69 180)
+			(uuid "d8d076dc-9b33-4b84-a498-e8e7e6783944")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "pcb_RFID_scale"
+				(path "/42a7182d-083e-493c-9b29-75f2513d5eb4"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 19.05 69.85)
+		(size 50.8 55.88)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d37665b5-44d4-424a-9ec2-804918a36c33")
+		(property "Sheetname" "USB"
+			(at 19.05 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "USB.kicad_sch"
+			(at 19.05 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "USB_DM" bidirectional
+			(at 69.85 77.47 0)
+			(uuid "8e56a271-e4a1-4782-9c37-7a6ca927ee1b")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_DP" bidirectional
+			(at 69.85 85.09 0)
+			(uuid "85203265-624f-4eaf-b550-99539bd86a7f")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "CC1_ADC" output
+			(at 69.85 107.95 0)
+			(uuid "db90c41a-14f1-4b9b-beb3-9a2563772c07")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(pin "CC2_ADC" output
+			(at 69.85 115.57 0)
+			(uuid "c97366ed-70e1-4cbc-92fd-72e9b18c337e")
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "pcb_RFID_scale"
+				(path "/42a7182d-083e-493c-9b29-75f2513d5eb4"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 19.05 35.56)
+		(size 49.53 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "f7fcf7b3-b84f-4afb-a566-ecda133635ba")
+		(property "Sheetname" "Power"
+			(at 19.05 34.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Power.kicad_sch"
+			(at 19.05 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "pcb_RFID_scale"
+				(path "/42a7182d-083e-493c-9b29-75f2513d5eb4"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

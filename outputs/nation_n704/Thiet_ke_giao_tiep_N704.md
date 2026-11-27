@@ -1,0 +1,13 @@
+# Giao tiếp Nation trên bo cân STM32F103C8T6
+
+Mở schematic tổng trong thư mục [pcb_RFID_scale](pcb_RFID_scale/pcb_RFID_scale.kicad_sch). Bản PDF hiện hành gồm trang 4 MCU, trang 5 USB và trang 7 Nation_RFID. Ba sheet Power, ADC_HX711 và Display_Buttons dùng lại bản đã có.
+
+J5 cấp +5V trực tiếp cho cân và J6.12/13. EN là chân 14 phía module và tương ứng J6.2 nếu dùng bộ dây đảo giống bo tham chiếu. Kiểm tra thông mạch khi chưa cấp điện. J6.6 nhận TXD từ chân 10 module, J6.7 phát đến RXD chân 9. GND ở J6.14/15 và tai giữ. Các chân USB phía module để hở. Nguồn tham chiếu là [datasheet GM-N6004, trang 2 và 4](<C:/Users/Admin/OneDrive/Tài liệu/Nextwaves/NATION/NATION/SDK-NATION/GM-N6004 RFID module.pdf>). Tài liệu này mang tên GM/GT-N6004; đối chiếu tem và dây của bộ Nation đang dùng.
+
+PB13 dùng ngõ ra cực máng hở RF_EN_N. Kéo PB13 xuống thấp làm Q4 ngắt để trở nội của module kéo EN lên. Khi PB13 thả hoặc MCU reset và 3V3 đã ổn định, R29 và R28 cấp dòng base, Q4 dẫn và kéo EN xuống thấp. Chưa xác nhận trình tự EN trong thời gian 3V3 đang tăng. VCC của reader có ngay khi cắm cáp. C38 = 100 nF được lắp, C35 = 4,7 µF để DNP nhằm giảm điện dung trực tiếp trên VBUS. Cần đo cả dòng cắm cáp do tụ nội của module và dòng standby/suspend; giới hạn power-off ghi trong datasheet là 40 mA ở 5 V, 25 °C.
+
+R28 và R29 đều 4,7 kΩ ±1%, 0805. Dòng base đi qua cả hai trở khi PB13 thả. Với 3,3 V và VBE giả định 0,8 V, IB ≈ 0,266 mA. Kiểm tra biên thiết kế ở 3,0 V, VBE = 0,95 V, trở +1% cho IB ≈ 0,216 mA. Với IC/IB thiết kế bằng 10, nhánh nhắm tới dòng kéo EN xuống khoảng 2 mA. PDF không công bố trở kéo nội hoặc VIL; xác nhận EN thấp đủ để module tắt. Khi PB13 kéo thấp, GPIO chịu khoảng 0,70 mA ở 3,3 V. R28 cũ 10 kΩ cũng có thể đủ với dòng EN nhỏ; việc đổi giá trị tăng biên điều khiển. [Datasheet MMBT3904](https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf).
+
+Hai điện trở 22 kΩ chia đôi điện áp mỗi đường CC, song song với Rd 5,6 kΩ ở đầu vào nên Rd hiệu dụng gần 4,97 kΩ. ADC đọc qua PA0/PA1, cần thời gian lấy mẫu phù hợp trở nguồn và kiểm tra ngưỡng cả hai chiều cắm. PA9 để trống. USB FS có pull-up 1,5 kΩ ở D+. Xem [bảng 48 chân](../../docs/04_phan_chan_STM32F103C8T6.md) và [tính toán dòng](../../docs/03b_tich_hop_Nation_15dBm.md).
+
+**Tra nguồn điện trở.** R28/R29 dùng cùng quy cách với R10/R11. [IC Đây Rồi](https://icdayroi.com/dien-tro-4k7-0805-1-goi-50-con) có niêm yết đúng trị số, 0805, 1%. [Thế Giới IC](https://www.thegioiic.com/dien-tro-4-7-kohm-0805-1-) có kết quả đúng quy cách nhưng chưa xác minh tồn. Chưa xác minh mã nhà sản xuất cho hai listing, tồn kho thực tế, hoặc listing đúng cửa hàng Điện tử Thúy Nga. Q4 và Molex dùng lại như thiết kế trước.

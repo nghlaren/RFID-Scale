@@ -1,0 +1,47 @@
+# Local working files and generated exports
+/tmp/
+/review.json
+/outputs/*
+!/outputs/nation_n704/
+!/outputs/RFID_scale_diagnostic/
+
+# Current KiCad design
+/outputs/nation_n704/*
+!/outputs/nation_n704/pcb_RFID_scale/
+!/outputs/nation_n704/Thiet_ke_giao_tiep_N704.md
+/outputs/nation_n704/pcb_RFID_scale/.history/
+/outputs/nation_n704/pcb_RFID_scale/gerber_jlcpcb/
+*.kicad_prl
+*-backups/
+*.lck
+
+# Diagnostic firmware source and project only
+/outputs/RFID_scale_diagnostic/*
+!/outputs/RFID_scale_diagnostic/Core/
+!/outputs/RFID_scale_diagnostic/Drivers/
+!/outputs/RFID_scale_diagnostic/EWARM/
+!/outputs/RFID_scale_diagnostic/READ_ME.txt
+!/outputs/RFID_scale_diagnostic/*.cjs
+!/outputs/RFID_scale_diagnostic/*.py
+!/outputs/RFID_scale_diagnostic/*.ps1
+/outputs/RFID_scale_diagnostic/EWARM/RFID_scale/
+/outputs/RFID_scale_diagnostic/EWARM/settings/
+/outputs/RFID_scale_diagnostic/EWARM/Backup*of*
+/outputs/RFID_scale_diagnostic/EWARM/*_1.ewp
+/outputs/RFID_scale_diagnostic/EWARM/*_1.ewd
+/outputs/RFID_scale_diagnostic/EWARM/*.ewd
+/outputs/RFID_scale_diagnostic/EWARM/*.ewt
+/outputs/RFID_scale_diagnostic/EWARM/*.dep
+
+# Unused CMSIS packages; keep headers, STM32F4 device files and license notices
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/Core/
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/Core_A/
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/DAP/
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/Documentation/
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/DSP/
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/NN/
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/RTOS/
+/outputs/RFID_scale_diagnostic/Drivers/CMSIS/RTOS2/
+
+# Download manifests, inspection results and a vendor PDF
+/docs/sources/
