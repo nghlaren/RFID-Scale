@@ -1,0 +1,3 @@
+[submodule "firmware/bootloader/dapboot/libopencm3"]
+	path = firmware/bootloader/dapboot/libopencm3
+	url = https://github.com/devanlai/libopencm3.git

@@ -1,0 +1,3 @@
+weight_g=-3.5,raw=-24351,stable=1,tare=0
+weight_g=-3.5,raw=-24598,stable=1,tare=0
+weight_g=-3.5,raw=-24587,stable=1,tare=0

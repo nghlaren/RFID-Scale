@@ -3,7 +3,6 @@
 /review.json
 /outputs/*
 !/outputs/nation_n704/
-!/outputs/RFID_scale_diagnostic/
 
 # Current KiCad design
 /outputs/nation_n704/*
@@ -15,33 +14,20 @@
 *-backups/
 *.lck
 
-# Diagnostic firmware source and project only
-/outputs/RFID_scale_diagnostic/*
-!/outputs/RFID_scale_diagnostic/Core/
-!/outputs/RFID_scale_diagnostic/Drivers/
-!/outputs/RFID_scale_diagnostic/EWARM/
-!/outputs/RFID_scale_diagnostic/READ_ME.txt
-!/outputs/RFID_scale_diagnostic/*.cjs
-!/outputs/RFID_scale_diagnostic/*.py
-!/outputs/RFID_scale_diagnostic/*.ps1
-/outputs/RFID_scale_diagnostic/EWARM/RFID_scale/
-/outputs/RFID_scale_diagnostic/EWARM/settings/
-/outputs/RFID_scale_diagnostic/EWARM/Backup*of*
-/outputs/RFID_scale_diagnostic/EWARM/*_1.ewp
-/outputs/RFID_scale_diagnostic/EWARM/*_1.ewd
-/outputs/RFID_scale_diagnostic/EWARM/*.ewd
-/outputs/RFID_scale_diagnostic/EWARM/*.ewt
-/outputs/RFID_scale_diagnostic/EWARM/*.dep
-
-# Unused CMSIS packages; keep headers, STM32F4 device files and license notices
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/Core/
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/Core_A/
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/DAP/
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/Documentation/
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/DSP/
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/NN/
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/RTOS/
-/outputs/RFID_scale_diagnostic/Drivers/CMSIS/RTOS2/
-
 # Download manifests, inspection results and a vendor PDF
 /docs/sources/
+
+# Firmware build outputs and per-machine state
+/firmware/stm32f103/can_da2/Debug/
+/firmware/stm32f103/can_da2/Release/
+/firmware/stm32f103/can_da2/.venv/
+/firmware/stm32f103/can_da2/.mxproject
+/firmware/stm32f103/can_da2/USB_Update/*.log
+__pycache__/
+*.pyc
+/firmware/bootloader/dapboot/src/**/*.o
+/firmware/bootloader/dapboot/src/**/*.d
+/firmware/bootloader/dapboot/src/*.elf
+/firmware/bootloader/dapboot/src/*.bin
+/firmware/bootloader/dapboot/src/*.map
+/firmware/bootloader/dapboot/src/*.hex

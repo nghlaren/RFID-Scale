@@ -1,0 +1,274 @@
+{
+  "frames": 40,
+  "bad_crc": 0,
+  "tag_reports": 37,
+  "unique_tags": [
+    {
+      "epc": "E280F3021788757218022433",
+      "antenna": 3
+    },
+    {
+      "epc": "E280F3021789542219030349",
+      "antenna": 3
+    },
+    {
+      "epc": "E280F30200000000C061867E",
+      "antenna": 3
+    }
+  ],
+  "stop_ack": true,
+  "power_restored": {
+    "tx": "5a 00 01 02 01 00 0a 01 0f 02 0f 03 0f 04 0f ff 00 a3 18",
+    "rx": "5a 00 01 02 01 00 01 00 44 a6",
+    "frames": [
+      {
+        "command": "0201",
+        "crc_ok": true,
+        "hex": "5a 00 01 02 01 00 01 00 44 a6",
+        "payload_ascii": "\u0000"
+      }
+    ]
+  },
+  "parsed_frames": [
+    {
+      "command": "0210",
+      "crc_ok": true,
+      "hex": "5a 00 01 02 10 00 01 00 29 b5",
+      "payload_ascii": "\u0000"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 95 08 00 0d db da 33 af",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 46 08 00 0d db da 66 ae",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001F\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 34 08 00 0d db da d3 65",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u00014\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 8c 08 00 0d e3 aa 93 62",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 43 08 00 0e 06 d2 e5 9b",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u0001C\b\u0000\u000e\u0006\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 43 08 00 0e 06 d2 9e 8c",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001C\b\u0000\u000e\u0006\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 17 08 00 0e 0e a2 1f 87",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001\u0017\b\u0000\u000e\u000e\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 42 08 00 0e 0e a2 57 05",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u0001B\b\u0000\u000e\u000e\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 8f 08 00 0e 20 36 05 e0",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\u000e 6"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 43 08 00 0d c6 5e fa 9b",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u0001C\b\u0000\r\ufffd^"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 a4 08 00 0d c6 5e fd a0",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffd^"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 59 08 00 0d c6 5e 1d 0a",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001Y\b\u0000\r\ufffd^"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 1f 08 00 0d df c2 01 25",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001\u001f\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 4b 08 00 0d df c2 0c 07",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u0001K\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 8a 08 00 0d df c2 b3 d5",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 1f 08 00 0d e7 92 d7 ec",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001\u001f\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 2b 08 00 0e 12 8a d8 9c",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001+\b\u0000\u000e\u0012\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 68 08 00 0d f7 32 ec a8",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001h\b\u0000\r\ufffd2"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 8f 08 00 0e 1a 5a 42 94",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\u000e\u001aZ"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 19 08 00 0d e3 aa 21 92",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001\u0019\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 85 08 00 0d e3 aa db 80",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 49 08 00 0d c8 52 9e 1a",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u0001I\b\u0000\r\ufffdR"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 57 08 00 0d d9 e6 a8 37",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001W\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 36 08 00 0d fd 0e 3b de",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u00016\b\u0000\r\ufffd\u000e"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 4d 08 00 0e 16 72 97 e3",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001M\b\u0000\u000e\u0016r"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 22 08 00 0e 16 72 32 ad",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001\"\b\u0000\u000e\u0016r"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 36 08 00 0e 16 72 55 9f",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u00016\b\u0000\u000e\u0016r"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 46 08 00 0d df c2 42 44",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u0001F\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 33 08 00 0d e7 92 92 10",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u00013\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 2c 08 00 0d cc 3a a3 69",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u0001,\b\u0000\r\ufffd:"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 ab 08 00 0d cc 3a fb 4a",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffd:"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 38 08 00 0d dd ce 5b 82",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u00018\b\u0000\r\ufffd\ufffd"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 30 08 00 0e 1a 5a 7c 3b",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u00010\b\u0000\u000e\u001aZ"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 88 75 72 18 02 24 33 34 00 03 01 32 08 00 0d ca 46 2c f3",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdur\u0018\u0002$34\u0000\u0003\u00012\b\u0000\r\ufffdF"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 83 08 00 0d ca 46 e9 e8",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffdF"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 00 00 00 00 c0 61 86 7e 34 00 03 01 55 08 00 0e 22 2a 92 89",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0000\u0000\u0000\u0000\ufffda\ufffd~4\u0000\u0003\u0001U\b\u0000\u000e\"*"
+    },
+    {
+      "command": "1200",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 00 00 18 00 0c e2 80 f3 02 17 89 54 22 19 03 03 49 34 00 03 01 94 08 00 0d d2 16 eb 02",
+      "payload_ascii": "\u0000\f\ufffd\ufffd\ufffd\u0002\u0017\ufffdT\"\u0019\u0003\u0003I4\u0000\u0003\u0001\ufffd\b\u0000\r\ufffd\u0016"
+    },
+    {
+      "command": "02FF",
+      "crc_ok": true,
+      "hex": "5a 00 01 02 ff 00 01 00 79 b1",
+      "payload_ascii": "\u0000"
+    },
+    {
+      "command": "1201",
+      "crc_ok": true,
+      "hex": "5a 00 01 12 01 00 01 01 50 dd",
+      "payload_ascii": "\u0001"
+    }
+  ]
+}
