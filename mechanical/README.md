@@ -2,7 +2,7 @@
 
 ## Đáy cân
 
-[scale-bottom](scale-bottom/) chứa file STEP lắp ráp `scale_bottom_4parts_assembly.step` và bốn chi tiết `scale_bottom_q1.step` đến `scale_bottom_q4.step`, lấy từ gói scale_bottom.zip. Mở file assembly bằng phần mềm CAD hỗ trợ STEP để kiểm tra bố trí trước khi xuất STL và cắt lớp. Chưa xác minh độ khớp với thân cân bằng mẫu in.
+[scale-bottom](scale-bottom/) chứa file STEP lắp ráp `scale_bottom_4parts_assembly.step` và bốn chi tiết `scale_bottom_q1.step` đến `scale_bottom_q4.step`, lấy từ gói scale_bottom.zip. Mở file assembly bằng phần mềm CAD hỗ trợ STEP để kiểm tra bố trí trước khi xuất STL và cắt lớp.
 
 ![Phối cảnh đáy cân](scale-bottom/preview.png)
 
