@@ -275,11 +275,11 @@ module component_references() {
 }
 
 module assembled(explode=0) {
-    color("Ivory") body();
-    color("Gainsboro") translate([0,0,-explode]) lid();
+    color([0.16,0.16,0.17]) body();
+    color([0.16,0.16,0.17]) translate([0,0,-explode]) lid();
     on_panel() {
         for(x=[button_x1,button_x2]) {
-            color("Black") translate([x,button_v,explode]) cap();
+            color("White") translate([x,button_v,explode]) cap();
             color("Orange") translate([x,button_v,-switch_seat_depth-retainer_thickness-explode]) button_retainer();
         }
         if(show_components) component_references();
