@@ -1,6 +1,6 @@
 # RFID Scale
 
-Tôi thiết kế cân điện tử kết hợp đọc tag UHF RFID, dùng **STM32F103C8T6**, ADC **HX711**, module **Nation N704**, OLED và cổng **USB-C**. Mục tiêu thiết kế là tải tối đa **10 kg**, bước hiển thị vận hành **5 g**. Firmware hiện tại hiển thị **0,1 g để kiểm tra**; đây không phải kết quả xác nhận độ chính xác của cân.
+Tôi thiết kế cân điện tử kết hợp đọc tag UHF RFID, dùng **STM32F103C8T6**, ADC **HX711**, module **Nation N704**, OLED và cổng **USB-C**. Mục tiêu thiết kế là tải tối đa **10 kg**, bước hiển thị vận hành **5 g**. 
 
 ## Quá trình phát triển
 
