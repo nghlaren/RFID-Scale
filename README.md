@@ -2,7 +2,51 @@
 
 Tôi thiết kế cân điện tử kết hợp đọc tag UHF RFID, dùng **STM32F103C8T6**, ADC **HX711**, module **Nation N704**, OLED và cổng **USB-C**. Mục tiêu thiết kế là tải tối đa **10 kg**, bước hiển thị vận hành **5 g**. Firmware hiện tại hiển thị **0,1 g để kiểm tra**; đây không phải kết quả xác nhận độ chính xác của cân.
 
-**Mốc trước — 08/12/2026:** thay firmware chẩn đoán **STM32F407VE** bằng [project STM32F103C8T6 trên STM32CubeIDE](firmware/stm32f103/can_da2/). Đã bổ sung USB CDC, chuyển tiếp hai chiều USB ↔ USART2 tới Nation qua J6, đọc EPC trên Nextwaves và cài bootloader để nạp firmware qua USB-C. Cấu hình **Build and Flash** trong CubeIDE tự build, nạp và đọc lại Flash để kiểm tra; giữ phần đọc HX711, lọc cân và hiển thị OLED. Xem [thay đổi, hướng dẫn và kết quả kiểm chứng ngày 08/12/2026](docs/updates/2026-12-08-stm32f103-usb.md).
+## Quá trình phát triển
+
+Các mốc dưới đây phân biệt trạng thái kỹ thuật của từng phiên bản. Ngày 27/11 là mốc đưa nguồn lên GitHub, không phải ngày bắt đầu toàn bộ dự án.
+
+| Mốc | Thiết kế và chức năng | Cải tiến / giới hạn ở thời điểm đó |
+| --- | --- | --- |
+| [27/11/2026 — nền tảng F407 và PCB F103](https://github.com/nghlaren/RFID-Scale/tree/488eb4b) | Firmware chẩn đoán STM32F407VE dùng IAR; PCB Nation chọn STM32F103C8T6, HX711, OLED và USB-C | Lưu thuật toán và công cụ chẩn đoán để chuyển nền tảng. Chưa có firmware F103 trong repo; firmware F407 không nạp trực tiếp lên F103. |
+| [08/12/2026 — F103 chạy trên board](https://github.com/nghlaren/RFID-Scale/tree/dcaa4cf) | Firmware CubeIDE cho F103; USB CDC, cầu nối USART2 tới Nation và bootloader USB-C | Nạp và đọc lại Flash thành công; đọc EPC trên Nextwaves. Khi chuyển sang RFID, bản tin cân text dừng dù HX711/OLED vẫn chạy. |
+| [10/12/2026 — app trạm cân và hiệu chuẩn](https://github.com/nghlaren/RFID-Scale/tree/e7aec92) | Giao thức dùng chung cân/RFID, trừ bì và hiệu chuẩn qua app/PB12; lưu hệ số; kho theo EPC | Giải quyết việc không nhận cân và RFID cùng lúc của bản 08/12. Mặc định anten 4; 53 kiểm thử phần mềm đạt. Chưa kiểm chứng độ chính xác bằng tải chuẩn. |
+| 10/12/2026 — giao diện, dữ liệu và cơ khí | Thanh bên ghim/tự thu, giao diện co giãn, biểu đồ tồn kho; phục hồi dữ liệu lỗi/legacy; STEP đáy và hộp OLED V7 | Hoàn thiện thao tác và khả năng khôi phục dữ liệu; bổ sung CAD phục vụ in thử. Cơ khí vẫn cần đo, in và lắp kiểm tra. |
+
+Nguồn và README của từng mốc vẫn xem được qua các liên kết phiên bản trên. Kết quả đo của từng mốc được giữ riêng ở mục **Kết quả kiểm chứng** bên dưới.
+
+<details>
+<summary>Chi tiết bản 08/12/2026: chức năng và hướng dẫn build/nạp</summary>
+
+Phần này mô tả bản lịch sử. Với bản hiện tại, dùng hướng dẫn **Cài đặt và vận hành** phía dưới. Bản 08/12 dùng tối đa 56 KiB ứng dụng; bản 10/12 giảm còn 54 KiB để dành vùng hiệu chuẩn, vì vậy không dùng hướng dẫn nạp bản cũ để cập nhật bản mới.
+
+**Cập nhật 08/12/2026:** thay firmware chẩn đoán **STM32F407VE** bằng [project STM32F103C8T6 trên STM32CubeIDE](firmware/stm32f103/can_da2/). Đã bổ sung USB CDC, chuyển tiếp hai chiều USB ↔ USART2 tới Nation qua J6, đọc EPC trên Nextwaves và cài bootloader để nạp firmware qua USB-C. Cấu hình **Build and Flash** trong CubeIDE tự build, nạp và đọc lại Flash để kiểm tra; giữ phần đọc HX711, lọc cân và hiển thị OLED. Xem [thay đổi, hướng dẫn và kết quả kiểm chứng ngày 08/12/2026](docs/updates/2026-12-08-stm32f103-usb.md).
+
+### Chức năng ở mốc 08/12/2026
+
+- Đọc HX711 kênh A, gain 128; tự zero khi khởi động và đủ điều kiện ổn định.
+- Lọc trên cửa sổ 8 mẫu, chốt khối lượng khi ổn định và cập nhật OLED mỗi 200 ms.
+- USB CDC xuất `weight_g`, `raw`, `stable`, `tare` trước khi chuyển sang chế độ RFID.
+- Chuyển tiếp giao thức nhị phân Nation qua USART2 với DMA, dùng được trên [Nextwaves Reader](https://app.nextwaves.com/reader): **NRN → cổng COM của board → 115200 → ANT3 → Start**.
+- Nạp ứng dụng qua USB-C và kiểm tra toàn bộ dữ liệu đọc lại. Sau lần cài bootloader đầu tiên, cập nhật thông thường không cần ST-Link.
+
+Gói OUT đầu tiên từ máy tính chuyển CDC sang chế độ RFID và ngừng bản tin cân text. HX711 và OLED vẫn chạy. Bản này chưa đóng gói khối lượng và EPC thành một bản ghi chung gửi lên app.
+
+### Build và nạp bản 08/12/2026
+
+1. Clone repo, thêm submodule nếu cần build lại bootloader:
+
+   ```sh
+   git clone --recurse-submodules https://github.com/nghlaren/RFID-Scale.git
+   ```
+
+2. Trong STM32CubeIDE, import **Existing Projects into Workspace**, chọn `firmware/stm32f103/can_da2`. Build cấu hình **Debug** để tạo `Debug/can_da2.bin`. Đã kiểm chứng với **STM32CubeIDE 2.2.0**, GNU Arm **14.3.rel1**.
+3. Board chưa có bootloader: dùng ST-Link và STM32CubeProgrammer nạp [`bootloader_and_app.bin`](firmware/releases/2026-12-08/bootloader_and_app.bin) tại **`0x08000000`**, Verify rồi Reset/Run.
+4. Board đã có bootloader: [thiết lập công cụ USB trong CubeIDE](docs/updates/2026-12-08-stm32f103-usb.md#nap-trong-cubeide), rồi **Save All → Disconnect Nextwaves → Run → External Tools → can_da2 USB - Build and Flash**. Chờ `SUCCESS` trong Console rồi kết nối lại app.
+
+Bootloader dùng vùng 8 KiB đầu Flash; project đã đặt ứng dụng tại **`0x08002000`**, tối đa 56 KiB. Chỉ nạp qua USB file ứng dụng build từ cấu hình này. Hệ số `CAL_FACTOR = -243.08` thuộc bộ cân đã thử, cần hiệu chuẩn lại khi thay load cell hoặc cơ khí.
+
+</details>
 
 ## Chức năng chính — bản 10/12/2026
 
