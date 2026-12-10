@@ -4,7 +4,7 @@ Tôi thiết kế cân điện tử kết hợp đọc tag UHF RFID, dùng **STM
 
 ## Quá trình phát triển
 
-Các mốc dưới đây phân biệt trạng thái kỹ thuật của từng phiên bản. Ngày 27/11 là mốc đưa nguồn lên GitHub, không phải ngày bắt đầu toàn bộ dự án.
+Các mốc dưới đây là trạng thái kỹ thuật của từng phiên bản. 
 
 | Mốc | Thiết kế và chức năng | Cải tiến / giới hạn ở thời điểm đó |
 | --- | --- | --- |
