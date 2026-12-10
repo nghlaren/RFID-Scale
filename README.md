@@ -52,7 +52,7 @@ Bootloader dùng vùng 8 KiB đầu Flash; project đã đặt ứng dụng tạ
 
 - Đọc loadcell và RFID đồng thời qua một USB-C, hiển thị cân trên OLED và app.
 - Trừ bì từ app có xác nhận; hiệu chuẩn hai điểm trên app hoặc nút TARE PB12, lưu hệ số vào Flash. Nút còn lại là RESET NRST.
-- App Chrome có năm mục: cân, hiệu chuẩn, sản phẩm, xuất hàng và cài đặt. Thanh bên ghim/tự thu, giao diện co giãn theo cửa sổ.
+- App có năm mục: cân, hiệu chuẩn, sản phẩm, xuất hàng và cài đặt. Thanh bên ghim/tự thu, giao diện co giãn theo cửa sổ.
 - Chốt EPC + khối lượng khi cân ổn định, đọc lại một thẻ; ngăn nhiều thẻ và nhập trùng. Anten mặc định **4**.
 - Tồn kho theo tên/lô/EPC, hạn dùng, biểu đồ tỷ trọng khối lượng; xuất hàng, in phiếu, CSV và sao lưu/khôi phục JSON.
 - Khôi phục hỗ trợ dữ liệu cũ thiếu thông tin; giữ bản dữ liệu lỗi trước khi thay thế và chặn ghi đè khi tab khác vừa cập nhật.
