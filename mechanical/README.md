@@ -19,4 +19,4 @@
 - OLED SSD1306 0,96 inch, hai nút B3F-4055. Chức năng điện hiện tại: TARE PB12 và RESET NRST.
 - Tâm lỗ OLED 20,8 × 22,9 mm và chiều dày module 3 mm vẫn là giả định. Khoảng dành OLED/dây 9 mm chỉ còn khoảng hở 0,26 mm ở góc thấp; cần đo lại và thử lắp trước khi in bản cuối.
 
-Hai bộ CAD được lưu cùng dự án; chưa ghép thành assembly CAD chung hoặc xác nhận lắp vừa nhau. Ảnh trong thư mục là ảnh dựng, không phải ảnh mẫu đã in.
+Hai bộ CAD được lưu cùng dự án. Ảnh trong thư mục là ảnh dựng, không phải ảnh mẫu đã in.
