@@ -11,7 +11,7 @@ Các mốc dưới đây là trạng thái kỹ thuật của từng phiên bả
 | [27/11/2026 — nền tảng F407 và PCB F103](https://github.com/nghlaren/RFID-Scale/tree/488eb4b) | Firmware chẩn đoán STM32F407VE dùng IAR; PCB Nation chọn STM32F103C8T6, HX711, OLED và USB-C | Lưu thuật toán và công cụ chẩn đoán để chuyển nền tảng. Chưa có firmware F103 trong repo; firmware F407 không nạp trực tiếp lên F103. |
 | [08/12/2026 — F103 chạy trên board](https://github.com/nghlaren/RFID-Scale/tree/dcaa4cf) | Firmware CubeIDE cho F103; USB CDC, cầu nối USART2 tới Nation và bootloader USB-C | Nạp và đọc lại Flash thành công; đọc EPC trên Nextwaves. Khi chuyển sang RFID, bản tin cân text dừng dù HX711/OLED vẫn chạy. |
 | [10/12/2026 — app trạm cân và hiệu chuẩn](https://github.com/nghlaren/RFID-Scale/tree/e7aec92) | Giao thức dùng chung cân/RFID, trừ bì và hiệu chuẩn qua app/PB12; lưu hệ số; kho theo EPC | Giải quyết việc không nhận cân và RFID cùng lúc của bản 08/12. Mặc định anten 4; 53 kiểm thử phần mềm đạt. Chưa kiểm chứng độ chính xác bằng tải chuẩn. |
-| 10/12/2026 — giao diện, dữ liệu và cơ khí | Thanh bên ghim/tự thu, giao diện co giãn, biểu đồ tồn kho; phục hồi dữ liệu lỗi/legacy; STEP đáy và hộp OLED V7 | Hoàn thiện thao tác và khả năng khôi phục dữ liệu; bổ sung CAD phục vụ in thử. Cơ khí vẫn cần đo, in và lắp kiểm tra. |
+| 10/12/2026 — giao diện, dữ liệu và cơ khí | Thiết kế lại giao diện app đẹp hơn, bổ sung các tính năng mới; STEP đáy và hộp OLED V7 | Hoàn thiện thao tác và khả năng khôi phục dữ liệu; bổ sung CAD phục vụ in thử. Cơ khí vẫn cần đo, in và lắp kiểm tra. |
 
 Nguồn và README của từng mốc vẫn xem được qua các liên kết phiên bản trên. Kết quả đo của từng mốc được giữ riêng ở mục **Kết quả kiểm chứng** bên dưới.
 
