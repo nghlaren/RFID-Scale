@@ -4,6 +4,10 @@
 
 [scale-bottom](scale-bottom/) chứa file STEP lắp ráp `scale_bottom_4parts_assembly.step` và bốn chi tiết `scale_bottom_q1.step` đến `scale_bottom_q4.step`, lấy từ gói scale_bottom.zip. Mở file assembly bằng phần mềm CAD hỗ trợ STEP để kiểm tra bố trí trước khi xuất STL và cắt lớp. Chưa xác minh độ khớp với thân cân bằng mẫu in.
 
+![Phối cảnh đáy cân](scale-bottom/preview.png)
+
+Ảnh dựng từ [nguồn OpenSCAD đáy cân](scale-bottom/scale_bottom_shell.scad), chế độ `assembled`. Nguồn này được bổ sung sau gói STEP ở trên; các file STEP cũ được giữ nguyên.
+
 ## Hộp OLED và nút nhấn V7
 
 [oled-enclosure-v7](oled-enclosure-v7/) có nguồn OpenSCAD, STL từng chi tiết và ảnh dựng. Thân rộng 104 mm, sâu 33 mm, mặt nghiêng 35°, tổng rộng gồm tai khoảng 128 mm. Cao lớn nhất sau bo khoảng 29,26 mm.
