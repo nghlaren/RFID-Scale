@@ -1,0 +1,38 @@
+# App trạm cân STM32F103
+
+Ứng dụng tiếng Việt chạy cục bộ bằng Chrome, dùng một kết nối USB-C cho cân và RFID. Ưu tiên điều khiển/hiệu chuẩn cân; quản lý kho minh họa ứng dụng theo EPC.
+
+## Chạy app
+
+Cài Node.js 20 trở lên, nhấp `START_APP.cmd` hoặc chạy `node server.mjs` trong thư mục này. Mở http://127.0.0.1:8766. Chọn Kết nối, anten mặc định 4. Để cân trống ít nhất một giây rồi đặt một vật có thẻ.
+
+Cân và OLED giữ bước hiển thị 0,1 g để hiệu chỉnh. Tải thiết kế tối đa 10 kg; chưa kiểm chứng độ chính xác toàn dải. [Hiệu chuẩn](CALIBRATION.md) dùng app hoặc nút PB12; NRST chỉ reset.
+
+## Chức năng
+
+- Cân/RFID đồng thời; trừ bì có xác nhận; hiệu chuẩn hai điểm và lưu hệ số vào Flash.
+- Nhập theo EPC, khối lượng, tên, lô, ngày thu hoạch và hạn dùng; chặn trùng và nhiều thẻ.
+- Tồn kho, biểu đồ tỷ trọng khối lượng, xuất CSV; xuất nguyên vật và in lại phiếu.
+- Sao lưu JSON gồm lịch sử nhập và phiếu xuất. Hỗ trợ lịch sử cũ thiếu metadata; khi kho hỏng, giữ bản thô tại khóa localStorage có hậu tố `-recovery-<uuid>` trước khi phục hồi. Nếu không đủ bộ nhớ, dừng và giữ kho hiện tại.
+- Kho mô phỏng tách khỏi kho thật. Dữ liệu gắn với trình duyệt và origin; không đồng bộ nhiều máy.
+- Thanh bên ghim/tự thu, giao diện co giãn theo cửa sổ.
+
+## Firmware và kiểm thử
+
+Bản ứng dụng đã kiểm tra nằm tại `firmware/build/rfid-f103-app.bin`. Giữ bootloader có sẵn; ứng dụng tại 0x08002000, vùng 54 KiB; 2 KiB cuối Flash dành cho hiệu chuẩn.
+
+Cài Python 3 và phụ thuộc bộ nạp trước khi dùng `NAP_FIRMWARE.cmd`:
+
+```sh
+python -m pip install --target firmware/USB_Update/deps -r firmware/USB_Update/requirements.txt
+```
+
+Ngắt app/Nextwaves trước khi nạp. Chọn file BIN ở trên; chờ SUCCESS và kiểm tra đọc lại Flash. Nếu cần vào DFU: giữ TARE, nhấn/thả RESET rồi thả TARE. Máy cần driver WinUSB tương ứng.
+
+Build source bằng GNU Arm GCC: đặt ARM_GCC_BIN tới thư mục chứa arm-none-eabi-gcc, rồi chạy `python firmware/build.py`. Build không tự nạp board. Bản này dùng build.py; các cấu hình IDE cũ cần đối chiếu linker trước khi dùng.
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Bộ kiểm thử có 53 ca đạt. Test vector firmware dùng BIN đi kèm. Không thay kết quả này cho thử độ chính xác cân hay độ bền phần cứng.

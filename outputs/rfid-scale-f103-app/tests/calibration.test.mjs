@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CAL,referenceDG,parseCalibration,calBusyState} from '../calibration.js';
+import {F103Device} from '../device.js';
+import {frame} from '../nrn.js';
+const status={state:0,error:0,saved:0,reference_dg:10000,factor_milli:-243080,candidate_milli:0,progress:0,revision:0,request:0,result:0,buttons:0};
+const packet=x=>frame(15,3,[...new TextEncoder().encode(JSON.stringify(x))]);
+function fixture(){const changes=[],d=new F103Device(null,()=>{},()=>{},()=>{},()=>{},x=>changes.push(x));d.ready=true;d.decoder.push(packet(status));return {d,changes};}
+test('reference mass accepts 0.1 g and rejects invalid range/precision',()=>{assert.equal(referenceDG('1000.5'),10005);assert.equal(referenceDG(10000),100000);for(const x of ['',0,-1,99.9,10000.1,500.01,NaN,Infinity])assert.throws(()=>referenceDG(x));});
+test('calibration status validation and busy states',()=>{assert.equal(parseCalibration(status).factor_milli,-243080);for(const x of [{...status,reference_dg:0},{...status,state:8},{...status,progress:33},{...status,request:-1},{...status,result:99},{...status,factor_milli:NaN}])assert.throws(()=>parseCalibration(x));assert.ok(calBusyState(1)&&calBusyState(5));assert.ok(!calBusyState(0)&&!calBusyState(6)&&!calBusyState(7));});
+test('calibration command carries little-endian mass/id and waits for matching ACK',async()=>{const {d}=fixture();let sent,done=false;d.link.write=async bytes=>{sent=bytes;};const pending=d.calibrate(CAL.BEGIN,20000).then(()=>{done=true;});assert.equal(sent[4],3);assert.equal(sent[7],1);const v=new DataView(sent.buffer,sent.byteOffset+8,8);assert.equal(v.getUint32(0,true),20000);assert.equal(v.getUint32(4,true),1);d.decoder.push(packet({...status,state:1,request:0}));await Promise.resolve();assert.equal(done,false);d.decoder.push(packet({...status,state:1,request:1}));await pending;assert.equal(done,true);});
+test('save requires board ACK; flash error and disconnect reject without optimistic success',async()=>{const {d}=fixture();d.link.write=async()=>{};let pending=d.calibrate(CAL.SAVE);d.decoder.push(packet({...status,state:7,request:1,result:5,error:5}));await assert.rejects(pending,/Flash/);pending=d.calibrate(CAL.CONFIRM);d.rejectCalibration(Error('Disconnected'));await assert.rejects(pending,/Disconnected/);});
+test('no second simultaneous calibration command and no automatic retry',async()=>{const {d}=fixture();let writes=0;d.link.write=async()=>{writes++;};const p=d.calibrate(CAL.BEGIN,10000);await assert.rejects(d.calibrate(CAL.BEGIN,10000),/Đang chờ/);d.rejectCalibration(Error('Timeout test cleanup'));await assert.rejects(p);assert.equal(writes,1);});
+test('unsupported firmware cannot receive calibration commands',async()=>{const d=new F103Device(null,()=>{},()=>{},()=>{},()=>{});await assert.rejects(d.calibrate(CAL.BEGIN,10000),/chưa hỗ trợ/);});

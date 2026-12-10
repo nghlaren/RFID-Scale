@@ -1,0 +1,48 @@
+NẠP FIRMWARE QUA USB-C — RFID SCALE STM32F103C8
+
+Bản app và hiệu chuẩn một nút TARE, ngày 10/12/2026.
+Bootloader hiện có: 0x08000000–0x08001FFF (8 KiB).
+Ứng dụng mới: 0x08002000–0x0800F7FF (tối đa 54 KiB).
+Hiệu chuẩn: hai trang cuối tại 0x0800F800 và 0x0800FC00 (tổng 2 KiB).
+
+NẠP FILE ĐI KÈM APP
+1. Ngắt kết nối app, Disconnect Nextwaves và các phần mềm đang giữ COM.
+2. Chạy NAP_FIRMWARE.cmd ở thư mục app, chọn firmware/build/rfid-f103-app.bin.
+3. Kiểm tra file rồi xác nhận nạp; giữ nguồn USB-C ổn định.
+4. Chờ SUCCESS: bộ nạp ghi, đọc lại toàn bộ ứng dụng để đối chiếu rồi khởi động.
+5. Mở app bằng Chrome/Edge, bấm Kết nối USB-C, chọn USB Serial Device của cân.
+   Không mặc định tên COM; Windows có thể gán số khác nhau.
+6. Để cân trống khi khởi động. Hiệu chuẩn theo CALIBRATION.md ở thư mục app.
+
+Chạy terminal: python update_usb.py duong_dan_firmware.bin [--port COM9]
+Không có tên file sẽ mở hộp chọn file. Launcher dùng các thư viện trong deps.
+Máy khác cần Python và driver WinUSB cho DFU. Thư viện đóng gói: pyserial,
+pyusb, libusb-package. requirements.txt chứa danh sách để cài lại khi cần.
+
+PHỤC HỒI NẾU ỨNG DỤNG KHÔNG CHẠY
+Giữ TARE (PB12), nhấn rồi thả RESET (NRST), sau đó thả TARE. Chạy bộ nạp lại.
+Khi ở DFU, cổng COM tạm biến mất; VID/PID bootloader là 1209:DB42.
+Khi chạy ứng dụng, VID/PID USB Serial Device là 0483:5740.
+Đường vào DFU bằng phần mềm vẫn là baud 1200, DTR từ 1 xuống 0.
+NRST chỉ reset, không được dùng làm nút MODE. Bản này không yêu cầu đổi dây.
+
+BUILD LẠI
+Tại thư mục app: python firmware/build.py
+Script chỉ build, không nạp. Kết quả firmware/build/rfid-f103-app.bin và .elf.
+Có thể đặt ARM_GCC_BIN trỏ tới thư mục bin GNU Arm nếu máy không có CubeIDE
+ở vị trí mặc định. Linker và vector table phải giữ địa chỉ ứng dụng 0x08002000.
+Không chọn firmware link ở 0x08000000, bootloader.bin hoặc bootloader_and_app.bin.
+Bộ nạp giới hạn 54 KiB để không đè lên hai trang lưu hệ số.
+
+BẢO TOÀN HỆ SỐ
+Bộ nạp đi kèm và bootloader của project chỉ xóa các trang ứng dụng được ghi;
+hai trang cuối được giữ lại. Mass erase hoặc nạp firmware cũ chiếm cả 56 KiB
+có thể xóa hiệu chuẩn. Mass erase còn xóa cả bootloader.
+Không ngắt nguồn/nhấn RESET khi đang nạp firmware hoặc lưu hệ số.
+Nếu mất điện khi nạp ứng dụng, có thể cần TARE + RESET để vào DFU và nạp lại.
+
+GIỚI HẠN KIỂM CHỨNG
+Bản firmware này đã build và kiểm thử logic trên máy tính, CHƯA NẠP/THỬ TRÊN BOARD.
+Các kết quả USB/RFID của firmware gốc ngày 08/12 không được xem là kết quả
+phần cứng cho bản mới. Xem TEST_RESULTS.md và CALIBRATION.md trong thư mục app.
+Bản gốc ngoài thư mục app được giữ nguyên.

@@ -2,17 +2,22 @@
 
 Tôi thiết kế cân điện tử kết hợp đọc tag UHF RFID, dùng **STM32F103C8T6**, ADC **HX711**, module **Nation N704**, OLED và cổng **USB-C**. Mục tiêu thiết kế là tải tối đa **10 kg**, bước hiển thị vận hành **5 g**. Firmware hiện tại hiển thị **0,1 g để kiểm tra**; đây không phải kết quả xác nhận độ chính xác của cân.
 
-**Cập nhật 08/12/2026:** thay firmware chẩn đoán **STM32F407VE** bằng [project STM32F103C8T6 trên STM32CubeIDE](firmware/stm32f103/can_da2/). Đã bổ sung USB CDC, chuyển tiếp hai chiều USB ↔ USART2 tới Nation qua J6, đọc EPC trên Nextwaves và cài bootloader để nạp firmware qua USB-C. Cấu hình **Build and Flash** trong CubeIDE tự build, nạp và đọc lại Flash để kiểm tra; giữ phần đọc HX711, lọc cân và hiển thị OLED. Xem [thay đổi, hướng dẫn và kết quả kiểm chứng ngày 08/12/2026](docs/updates/2026-12-08-stm32f103-usb.md).
+**Mốc trước — 08/12/2026:** thay firmware chẩn đoán **STM32F407VE** bằng [project STM32F103C8T6 trên STM32CubeIDE](firmware/stm32f103/can_da2/). Đã bổ sung USB CDC, chuyển tiếp hai chiều USB ↔ USART2 tới Nation qua J6, đọc EPC trên Nextwaves và cài bootloader để nạp firmware qua USB-C. Cấu hình **Build and Flash** trong CubeIDE tự build, nạp và đọc lại Flash để kiểm tra; giữ phần đọc HX711, lọc cân và hiển thị OLED. Xem [thay đổi, hướng dẫn và kết quả kiểm chứng ngày 08/12/2026](docs/updates/2026-12-08-stm32f103-usb.md).
 
-## Chức năng chính
+## Chức năng chính — bản 10/12/2026
 
-- Đọc HX711 kênh A, gain 128; tự zero khi khởi động và đủ điều kiện ổn định.
-- Lọc trên cửa sổ 8 mẫu, chốt khối lượng khi ổn định và cập nhật OLED mỗi 200 ms.
-- USB CDC xuất `weight_g`, `raw`, `stable`, `tare` trước khi chuyển sang chế độ RFID.
-- Chuyển tiếp giao thức nhị phân Nation qua USART2 với DMA, dùng được trên [Nextwaves Reader](https://app.nextwaves.com/reader): **NRN → cổng COM của board → 115200 → ANT3 → Start**.
-- Nạp ứng dụng qua USB-C và kiểm tra toàn bộ dữ liệu đọc lại. Sau lần cài bootloader đầu tiên, cập nhật thông thường không cần ST-Link.
+- Đọc loadcell và RFID đồng thời qua một USB-C, hiển thị cân trên OLED và app.
+- Trừ bì từ app có xác nhận; hiệu chuẩn hai điểm trên app hoặc nút TARE PB12, lưu hệ số vào Flash. Nút còn lại là RESET NRST.
+- App Chrome có năm mục: cân, hiệu chuẩn, sản phẩm, xuất hàng và cài đặt. Thanh bên ghim/tự thu, giao diện co giãn theo cửa sổ.
+- Chốt EPC + khối lượng khi cân ổn định, đọc lại một thẻ; ngăn nhiều thẻ và nhập trùng. Anten mặc định **4**.
+- Tồn kho theo tên/lô/EPC, hạn dùng, biểu đồ tỷ trọng khối lượng; xuất hàng, in phiếu, CSV và sao lưu/khôi phục JSON.
+- Khôi phục hỗ trợ dữ liệu cũ thiếu thông tin; giữ bản dữ liệu lỗi trước khi thay thế và chặn ghi đè khi tab khác vừa cập nhật.
 
-Gói OUT đầu tiên từ máy tính chuyển CDC sang chế độ RFID và ngừng bản tin cân text. HX711 và OLED vẫn chạy. Bản này chưa đóng gói khối lượng và EPC thành một bản ghi chung gửi lên app.
+Bản hiện tại nằm trong [app trạm cân F103](outputs/rfid-scale-f103-app/), gồm source firmware và BIN tương ứng. Firmware trong `firmware/stm32f103/can_da2/` giữ nguyên mốc 08/12 để đối chiếu; bản mới thay chế độ cầu nối độc quyền bằng giao thức dùng chung cân/RFID. [Đặc tả giao thức](outputs/rfid-scale-f103-app/firmware/PROTOCOL.md).
+
+## Thiết kế cơ khí
+
+[Thư mục mechanical](mechanical/README.md) gồm đáy cân chia bốn phần (STEP lắp ráp và từng phần), cùng hộp OLED/nút nhấn V7 (OpenSCAD, STL và ảnh dựng). Hộp V7 rộng 104 mm, sâu 33 mm, nghiêng 35°. Các kích thước lỗ OLED và khoảng dành dây còn cần kiểm tra mẫu thật; chưa xác nhận độ khớp sau in hoặc ghép hai bộ thành assembly chung.
 
 ## Tổng quan
 
@@ -37,6 +42,20 @@ Mở file `pcb_RFID_scale.kicad_pro` bằng KiCad để xem toàn bộ thiết k
 
 ## Kết quả kiểm chứng
 
+Bản **10/12/2026**:
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Nạp qua USB-C và đọc lại Flash | Khớp 39.272/39.272 byte; board trở lại CDC trên COM9 |
+| Một lượt probe anten 4 | 80 báo thẻ và 95 bản tin cân đồng thời; 0 lỗi CRC, STOP phản hồi 00 |
+| Trừ bì | App báo hoàn tất, số cân quan sát quanh 0 g |
+| Bộ kiểm thử phần mềm | 53/53 ca đạt, gồm giao thức, chốt cân, hiệu chuẩn giả lập, nhập/xuất, backup và phục hồi dữ liệu lỗi |
+
+Chưa hiệu chuẩn bằng quả cân chuẩn trong buổi thử này, chưa kiểm chứng sai số toàn dải. Bước hiển thị vẫn **0,1 g**, chưa đổi về mục tiêu vận hành 5 g. Firmware BIN có SHA-256 `f6c85eeb57ed95034b0423072f7eb065d8c8e354d2c4c79ce6926fb8cba398a8`.
+
+Các kết quả của mốc trước:
+
+
 Thử trên board ngày **08/12/2026**, sau khi cài bootloader và nạp lại ứng dụng qua USB-C:
 
 | Kiểm tra | Kết quả |
@@ -51,22 +70,24 @@ Thử trên board ngày **08/12/2026**, sau khi cài bootloader và nạp lại 
 
 ## Cài đặt và vận hành
 
-1. Clone repo, thêm submodule nếu cần build lại bootloader:
+```sh
+git clone --recurse-submodules https://github.com/nghlaren/RFID-Scale.git
+cd RFID-Scale/outputs/rfid-scale-f103-app
+node server.mjs
+```
 
-   ```sh
-   git clone --recurse-submodules https://github.com/nghlaren/RFID-Scale.git
-   ```
+Cài Node.js 20 trở lên. Trên Windows có thể mở `START_APP.cmd` để khởi động bằng Chrome tại http://127.0.0.1:8766. [Hướng dẫn app, nạp firmware và chạy test](outputs/rfid-scale-f103-app/README.md).
 
-2. Trong STM32CubeIDE, import **Existing Projects into Workspace**, chọn `firmware/stm32f103/can_da2`. Build cấu hình **Debug** để tạo `Debug/can_da2.bin`. Đã kiểm chứng với **STM32CubeIDE 2.2.0**, GNU Arm **14.3.rel1**.
-3. Board chưa có bootloader: dùng ST-Link và STM32CubeProgrammer nạp [`bootloader_and_app.bin`](firmware/releases/2026-12-08/bootloader_and_app.bin) tại **`0x08000000`**, Verify rồi Reset/Run.
-4. Board đã có bootloader: [thiết lập công cụ USB trong CubeIDE](docs/updates/2026-12-08-stm32f103-usb.md#nap-trong-cubeide), rồi **Save All → Disconnect Nextwaves → Run → External Tools → can_da2 USB - Build and Flash**. Chờ `SUCCESS` trong Console rồi kết nối lại app.
+Board đã có bootloader: dùng `NAP_FIRMWARE.cmd`, chọn `firmware/build/rfid-f103-app.bin` trong thư mục app. Ngắt các chương trình đang giữ COM trước khi nạp. Bản mới đặt ứng dụng ở **0x08002000**, giới hạn **54 KiB** và dành **2 KiB cuối Flash** cho hiệu chuẩn; giữ bootloader 8 KiB hiện có. Với board chưa có bootloader, xem [hướng dẫn bootloader](firmware/bootloader/README.md) trước khi nạp ứng dụng.
 
-Bootloader dùng vùng 8 KiB đầu Flash; project đã đặt ứng dụng tại **`0x08002000`**, tối đa 56 KiB. Chỉ nạp qua USB file ứng dụng build từ cấu hình này. Hệ số `CAL_FACTOR = -243.08` thuộc bộ cân đã thử, cần hiệu chuẩn lại khi thay load cell hoặc cơ khí.
+Build bản mới bằng GNU Arm GCC và `python firmware/build.py` từ thư mục app. Đặt `ARM_GCC_BIN` nếu bộ công cụ không được tìm thấy. Chạy `node --test tests/*.test.mjs` để kiểm phần mềm. [Hướng dẫn hiệu chuẩn](outputs/rfid-scale-f103-app/CALIBRATION.md).
 
 ## Cấu trúc mã nguồn
 
 | Đường dẫn | Nội dung |
 | --- | --- |
+| [`outputs/rfid-scale-f103-app/`](outputs/rfid-scale-f103-app/) | App và firmware hiện tại, bộ nạp, kiểm thử |
+| [`mechanical/`](mechanical/README.md) | Đáy cân và hộp OLED/nút V7 |
 | [`firmware/stm32f103/can_da2/`](firmware/stm32f103/can_da2/) | Project CubeIDE: cân, OLED, USB CDC và Nation |
 | [`firmware/stm32f103/can_da2/USB_Update/`](firmware/stm32f103/can_da2/USB_Update/) | Công cụ build, nạp và đọc lại firmware qua USB |
 | [`firmware/bootloader/`](firmware/bootloader/) | Dapboot cấu hình cho board và submodule libopencm3 |
@@ -84,4 +105,4 @@ Firmware STM32F407VE trước đây còn trong [lịch sử Git trước lần c
 - [`docs/03b_tich_hop_Nation_15dBm.md`](docs/03b_tich_hop_Nation_15dBm.md): giao tiếp Nation và thiết kế nguồn ở 15 dBm.
 - [`docs/images/`](docs/images/): ảnh thực tế của cân, PCB và quá trình thử nghiệm.
 
-Tài liệu thiết kế có cả yêu cầu dự kiến và phương án trước đây; trạng thái firmware hiện tại được mô tả trong ghi chú cập nhật ngày 08/12/2026 ở trên.
+Tài liệu thiết kế có cả yêu cầu dự kiến và phương án trước đây; trạng thái hiện tại là bản 10/12/2026 mô tả ở trên; ghi chú 08/12 lưu cấu hình của mốc trước.

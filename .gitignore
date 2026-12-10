@@ -31,3 +31,10 @@ __pycache__/
 /firmware/bootloader/dapboot/src/*.bin
 /firmware/bootloader/dapboot/src/*.map
 /firmware/bootloader/dapboot/src/*.hex
+
+# F103 station application
+!/outputs/rfid-scale-f103-app/
+/outputs/rfid-scale-f103-app/firmware/USB_Update/deps/
+/outputs/rfid-scale-f103-app/firmware/build/*
+!/outputs/rfid-scale-f103-app/firmware/build/rfid-f103-app.bin
+/outputs/rfid-scale-f103-app/**/*.log
