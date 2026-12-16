@@ -66,7 +66,7 @@ test('load failure clears stale stock UI and disables export; recovery renders a
  const render=source.slice(source.indexOf('function renderStock(){'),source.indexOf("$('stockSearch').oninput"));
  const elements=new Map();
  function element(id){if(!elements.has(id))elements.set(id,{textContent:'stale',value:'',hidden:false,disabled:false,children:['old row'],replaceChildren(){this.children=[];},querySelector(s){return element(id+' '+s);}});return elements.get(id);}
- const chart=[];const ctx={$:element,readWarehouse:()=>{throw Error('corrupt');},acceptLedger:()=>{},localStorage:{},mode,renderHistory:()=>{},renderShipments:()=>{},notice:()=>{},log:()=>{},renderStockComposition:rows=>chart.push(rows),fmt:String,expiryState:()=>({className:''})};
+ const chart=[];const ctx={tr:s=>s,itemCount:n=>n+" vật",$:element,readWarehouse:()=>{throw Error('corrupt');},acceptLedger:()=>{},localStorage:{},mode,renderHistory:()=>{},renderShipments:()=>{},notice:()=>{},log:()=>{},renderStockComposition:rows=>chart.push(rows),fmt:String,expiryState:()=>({className:''})};
  vm.runInNewContext(load+'\n'+render+'\nloadRecords();',ctx);
  for(const id of ['stockCount','stockMass','expiringCount','expiredCount'])assert.equal(element(id).textContent,'—');
  assert.equal(element('stockCsv').disabled,true);assert.equal(element('stockRows').children.length,0);

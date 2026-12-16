@@ -75,3 +75,71 @@ dialog{position:fixed;inset:0;margin:auto;width:min(35rem,calc(100% - 1.75rem));
 @media(max-width:380px){#weight{font-size:3.25rem}.scale-spec{position:static}.header-actions{gap:0.25rem}.page-heading h1{font-size:1.1875rem}.connect-button::before{display:none}.cal-steps li{flex-direction:column}.entry-snapshot,.receipt-summary,.receipt-item{grid-template-columns:5.625rem minmax(0,1fr)}.receipt-actions .button{width:100%}.badge.demo{font-size:0.6875rem;padding:3px}.cal-reading strong{font-size:2.875rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{@page{size:A5;margin:12mm}body{background:white}.app-shell,.skip-link,.icon-defs,dialog:not(#receiptDialog),.receipt-actions{display:none!important}#receiptDialog{display:block;position:static;max-height:none;width:100%;border:0;padding:0;margin:0;overflow:visible}#receiptDialog::backdrop{display:none}.receipt-summary,.receipt-item{break-inside:avoid}.receipt-brand,#receiptTitle{text-align:center}}
+
+
+/* Appearance controls share one set of actions across desktop and mobile. */
+.preferences,.languages,.preferences button{display:flex;align-items:center;justify-content:center}
+.preferences{gap:.5rem}
+.languages,.theme-switch{border:1px solid var(--line);border-radius:.5rem;height:2.5rem;background:var(--surface)}
+.preferences button{color:var(--muted);font:600 .8125rem/1 Inter,Arial,sans-serif}
+.languages{padding:3px;gap:2px}
+.languages button{border:none;border-radius:.3125rem;background:transparent;height:100%;min-width:2.375rem}
+.preferences button:hover{color:var(--ink);background:var(--subtle)}
+.languages button[aria-pressed=true]{background:var(--selection);color:var(--blue-deep)}
+.preferences .theme-switch{color:var(--ink);width:2.5rem;padding:0}
+.theme-switch .icon{width:1.1875rem;height:1.1875rem;stroke-width:1.8}
+.theme-switch[aria-pressed=false] .sun,.theme-switch[aria-pressed=true] .moon{display:none}
+@media(max-width:900px){
+  .page-heading{flex-wrap:wrap;padding-block:.75rem}
+  .header-actions{flex-wrap:wrap;margin-left:auto}
+}
+@media(max-width:650px){
+  .sidebar-top{gap:.5rem}
+  .preferences{margin-left:auto;gap:.375rem}
+  .languages,.theme-switch{height:2.25rem}
+  .preferences .theme-switch{width:2.25rem}
+  .languages button{min-width:2.125rem}
+  .page-heading{gap:.5rem}
+}
+@media(max-width:380px){
+  .sidebar-top{padding-inline:.625rem;gap:.375rem}
+  .brand{font-size:1rem}
+  .sidebar-top .menu-toggle{padding-inline:.5rem}
+}
+@media screen {
+  :root[data-theme=dark]{
+    color-scheme:dark;
+    --paper:#101318; --surface:#1a1e25; --subtle:#252b34;
+    --ink:#eff2f7; --muted:#b0bac8; --line:#333a45; --control-line:#535e6e;
+    --blue:#aca9ff; --blue-deep:#c2c0ff; --selection:#34315b;
+    --good:#7be0bd; --good-line:#336957; --good-wash:#183c34;
+    --warn:#ffcf79; --warn-wash:#433421;
+    --error:#ffa6ac; --error-wash:#49262d;
+    --lcd:var(--surface); --lcd-ink:var(--ink); --lcd-muted:var(--muted); --lcd-line:var(--line);
+  }
+  [data-theme=dark] body{background:var(--paper)}
+  [data-theme=dark] :is(.app-shell,.skip-link,.weight-panel,.tag-panel,.signal-panel,.cal-shortcut,.settings-panel,.history-panel,.dispatch-panel,dialog){
+    background:var(--surface);color:var(--ink)
+  }
+  [data-theme=dark] .app-header{background:#161a21}
+  [data-theme=dark] .sidebar-pin{color:var(--muted)}
+  [data-theme=dark] :is(.sidebar-pin:hover,.nav-item:hover,.scale-spec span,th,tbody tr:hover,pre,.cal-steps span,.notice:not(.success,.error)){background:var(--subtle)}
+  [data-theme=dark] :is(.nav-item.active,.nav-item.active:hover,.cal-illustration .icon){background:var(--selection);color:var(--blue-deep)}
+  [data-theme=dark] .button:not(.secondary){background:#2163d7;border-color:#3170de}
+  [data-theme=dark] .button:not(.secondary):hover:not(:disabled){background:#2c70e7}
+  [data-theme=dark] :is(.button.secondary,input,select){background-color:#20262f;border-color:var(--control-line);color:var(--ink)}
+  [data-theme=dark] .button.secondary:hover:not(:disabled){background:#303846}
+  [data-theme=dark] input::placeholder{color:var(--muted)}
+  [data-theme=dark] button:disabled{background:#242932!important;color:#98a2b0!important;border-color:var(--line)!important}
+  [data-theme=dark] .violet{background:var(--selection);color:var(--blue-deep)}
+  [data-theme=dark] .mint{background:var(--good-wash);color:var(--good)}
+  [data-theme=dark] .amber{background:var(--warn-wash);color:var(--warn)}
+  [data-theme=dark] .baseline{stroke:var(--line)}
+  [data-theme=dark] .cal-illustration>span{border-color:#585381}
+  [data-theme=dark] .pie-empty svg{color:var(--line)}
+  [data-theme=dark] .cal-steps .current span{background:#635aea}
+  [data-theme=dark] dialog::backdrop{background:#04070cb3}
+}
+@media screen and (min-width:651px){
+  [data-theme=dark] .app-header[data-open=false] .nav-item.active{background:#574fe5;color:white}
+}

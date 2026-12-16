@@ -61,7 +61,7 @@ export class WeighSession{
 }
 export function validateProductName(value){const name=String(value??'').trim();if(!name||name.length>120||/[\u0000-\u001f\u007f]/.test(name))throw Error('Nhập tên sản phẩm từ 1 đến 120 ký tự.');return name;}
 export function inventoryIndex(records,mode){const index=new Map();for(const r of records){if(r.mode!==mode)continue;const epc=String(r.epc??'').trim().toUpperCase();if(/^(?:[0-9A-F]{2}){4,64}$/.test(epc)&&!index.has(epc))index.set(epc,r);}return index;}
-export function inventoryMessage(epc,record){return 'EPC '+epc+' — '+(String(record.productName??'').trim()||'Chưa có tên sản phẩm')+' đã lưu trong kho';}
+export function inventoryMessage(epc,record,tr=s=>s){return 'EPC '+epc+' — '+(String(record.productName??'').trim()||tr('Chưa có tên sản phẩm'))+tr(' đã lưu trong kho');}
 export function validateMetadata({productName,batch,harvestDate,expiryDate}){
  productName=validateProductName(productName);
  batch=String(batch??'').trim();
@@ -72,4 +72,4 @@ export function validateMetadata({productName,batch,harvestDate,expiryDate}){
  if(expiryDate<harvestDate)throw Error('Hạn sử dụng phải từ ngày thu hoạch trở đi.');
  return {productName,batch,harvestDate,expiryDate};
 }
-export function csv(records){const q=s=>'"'+String(s).replaceAll('"','""')+'"',safe=s=>/^[\s]*[=+\-@]/.test(s)?"'"+s:s;return '\uFEFF'+[['Thời gian cân ISO','EPC','Tên sản phẩm','Khối lượng (g)','Số lô','Ngày thu hoạch','Hạn sử dụng','Nguồn'],...records.map(r=>[r.time,r.epc,safe(r.productName??''),r.weight.toFixed(2),safe(r.batch??''),r.harvestDate??'',r.expiryDate??'',r.mode==='demo'?'Mô phỏng':'Thiết bị thật'])].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';}
+export function csv(records,tr=s=>s){const q=s=>'"'+String(s).replaceAll('"','""')+'"',safe=s=>/^[\s]*[=+\-@]/.test(s)?"'"+s:s;return '\uFEFF'+[['Thời gian cân ISO','EPC','Tên sản phẩm','Khối lượng (g)','Số lô','Ngày thu hoạch','Hạn sử dụng','Nguồn'].map(tr),...records.map(r=>[r.time,r.epc,safe(r.productName??''),r.weight.toFixed(2),safe(r.batch??''),r.harvestDate??'',r.expiryDate??'',tr(r.mode==='demo'?'Mô phỏng':'Thiết bị thật')])].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';}

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Trạm cân RFID: điều khiển, trừ bì và hiệu chuẩn cân; quản lý sản phẩm và xuất hàng theo mã thẻ.">
   <title>Trạm cân RFID</title>
+  <script src="appearance.js"></script>
   <script src="launch-check.js" defer></script>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,7 +14,17 @@
 <div class="app-shell" data-sidebar="pinned"><header class="app-header" data-open="true"><div class="sidebar-top"><button id="sidebarPin" class="sidebar-pin" type="button" aria-label="Tự thu gọn thanh bên" title="Tự thu gọn thanh bên" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-11-3 3 3 3"/></svg></button><a class="brand" href="/">Trạm cân</a><button id="menuToggle" class="button secondary menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">Menu</button></div><nav id="mainNav" class="main-nav" aria-label="Chức năng"><button type="button" data-page="weigh" data-title="Cân điện tử" aria-label="Cân điện tử" title="Cân điện tử" class="nav-item active"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scale"/></svg><span>Cân điện tử</span></button><button type="button" data-page="calibration" data-title="Hiệu chuẩn" aria-label="Hiệu chuẩn" title="Hiệu chuẩn" class="nav-item "><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"/></svg><span>Hiệu chuẩn</span></button><button type="button" data-page="stock" data-title="Sản phẩm" aria-label="Sản phẩm" title="Sản phẩm" class="nav-item "><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-box"/></svg><span>Sản phẩm</span></button><button type="button" data-page="shipping" data-title="Xuất hàng" aria-label="Xuất hàng" title="Xuất hàng" class="nav-item "><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-out"/></svg><span>Xuất hàng</span></button><button type="button" data-page="device" data-title="Cài đặt" aria-label="Cài đặt" title="Cài đặt" class="nav-item "><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span>Cài đặt</span></button></nav></header>
 <div class="workspace">
 <main id="main">
-  <div class="page-heading"><div><h1 id="pageTitle" tabindex="-1">Cân điện tử</h1><span id="pageDescription" hidden></span></div><div class="header-actions"><span id="modeBadge" class="badge" hidden>Thiết bị thật</span><button id="scaleConnect" class="button connect-button" type="button">Kết nối</button></div></div>
+  <div class="page-heading"><div><h1 id="pageTitle" tabindex="-1">Cân điện tử</h1><span id="pageDescription" hidden></span></div><div class="header-actions">
+    <div class="preferences">
+      <div class="languages" role="group" aria-label="Ngôn ngữ">
+        <button type="button" data-language="vi" lang="vi" title="Tiếng Việt" aria-label="Tiếng Việt" aria-pressed="true">VN</button>
+        <button type="button" data-language="en" lang="en" title="English" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="theme-switch" id="themeSwitch" type="button" aria-label="Chế độ tối" title="Chế độ tối" aria-pressed="false">
+        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13A9 9 0 0 1 11 3.2a9 9 0 1 0 9.8 9.8Z"/></svg>
+        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div><span id="modeBadge" class="badge" hidden>Thiết bị thật</span><button id="scaleConnect" class="button connect-button" type="button">Kết nối</button></div></div>
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
   <noscript><p class="notice error">Bật JavaScript để kết nối cân và quản lý kho.</p></noscript>
   <section id="demoPanel" class="demo-panel" hidden aria-label="Điều khiển mô phỏng">
