@@ -1,12 +1,18 @@
 # App trạm cân STM32F103
 
-Ứng dụng tiếng Việt chạy cục bộ bằng Chrome, dùng một kết nối USB-C cho cân và RFID. Ưu tiên điều khiển/hiệu chuẩn cân; quản lý kho minh họa ứng dụng theo EPC.
+Ứng dụng chạy cục bộ bằng Chrome, dùng một kết nối USB-C cho cân và RFID. Ưu tiên điều khiển/hiệu chuẩn cân; quản lý kho minh họa ứng dụng theo EPC.
 
 ## Chạy app
 
 Cài Node.js 20 trở lên, nhấp `START_APP.cmd` hoặc chạy `node server.mjs` trong thư mục này. Mở http://127.0.0.1:8766. Chọn Kết nối, anten mặc định 4. Để cân trống ít nhất một giây rồi đặt một vật có thẻ.
 
 Cân và OLED giữ bước hiển thị 0,1 g để hiệu chỉnh. Tải thiết kế tối đa 10 kg; chưa kiểm chứng độ chính xác toàn dải. [Hiệu chuẩn](CALIBRATION.md) dùng app hoặc nút PB12; NRST chỉ reset.
+
+## Giao diện và ngôn ngữ
+
+Lần đầu mở, app dùng nền sáng và tiếng Việt. Trên thanh đầu trang, chọn **VN** hoặc **EN** để đổi ngôn ngữ. Nhấn **mặt trăng** để dùng nền tối hoặc **mặt trời** để trở về nền sáng. Trên điện thoại, các nút này nằm cạnh **Menu**.
+
+App lưu hai lựa chọn trong trình duyệt. Bạn có thể đổi trong lúc cân hoặc hiệu chuẩn mà không cần tải lại trang. Tiêu đề CSV và phiếu xuất dùng ngôn ngữ đang chọn. Tên hàng, số lô, EPC và nội dung đã nhập giữ nguyên. Phiếu in luôn dùng nền trắng.
 
 ## Chức năng
 
@@ -35,4 +41,4 @@ Build source bằng GNU Arm GCC: đặt ARM_GCC_BIN tới thư mục chứa arm-
 node --test tests/*.test.mjs
 ```
 
-Bộ kiểm thử có 53 ca đạt. Test vector firmware dùng BIN đi kèm. Không thay kết quả này cho thử độ chính xác cân hay độ bền phần cứng.
+Bản 12/12/2026 đạt 56/56 ca kiểm thử phần mềm, gồm [3 ca về giao diện và ngôn ngữ](tests/preferences.test.mjs) bổ sung cho 53 ca của bản 10/12. Bộ kiểm thử giao thức dùng file BIN đi kèm. Độ chính xác của cân và độ bền phần cứng cần được kiểm tra riêng trên thiết bị.
