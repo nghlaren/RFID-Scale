@@ -1,3 +1,4 @@
+import {renderMetrics,readMetrics} from './cal-metrics.js';
 import {initPreferences, tr, locale, isEnglish, itemCount, expiryLabel} from './i18n.js';
 import {renderStockComposition} from './stock-chart.js';
 import {CAL,calBusyState,calibrationStep,calibrationErrors,referenceDG} from './calibration.js';
@@ -44,7 +45,8 @@ function renderInventory(t){
  if(text!==lastInventoryNotice){$('inventoryMatches').textContent=text;lastInventoryNotice=text;}
 }
 window.addEventListener('storage',e=>{if(e.key===key()||e.key==='rfid-scale-records-v1-'+mode||e.key===null){loadRecords();render();}});
-function ingest(x){if(x.cal_revision!==undefined&&latestScale?.cal_revision!==undefined&&x.cal_revision!==latestScale.cal_revision){model.reset();recentRFID.clear();trace=[];}latestScale=x;latestScaleAt=now();const wasPending=tareRequest.pending;tareRequest.observe(x,now());if(wasPending&&!tareRequest.pending){model.reset();notice(tareRequest.message,tareRequest.result==='success'?'success':'error');}model.ingest(tareRequest.pending?{...x,valid:0,stable:0}:x,now());received++;if(x.valid&&x.weight_g!==null){trace.push(x.weight_g);if(trace.length>90)trace.shift();}render();}
+let metricSampleAt=-Infinity;
+function ingest(x){if(x.sample!==latestScale?.sample || now()-latestScaleAt>SCALE_TTL)metricSampleAt=now();if(x.cal_revision!==undefined&&latestScale?.cal_revision!==undefined&&x.cal_revision!==latestScale.cal_revision){model.reset();recentRFID.clear();trace=[];}latestScale=x;latestScaleAt=now();const wasPending=tareRequest.pending;tareRequest.observe(x,now());if(wasPending&&!tareRequest.pending){model.reset();notice(tareRequest.message,tareRequest.result==='success'?'success':'error');}model.ingest(tareRequest.pending?{...x,valid:0,stable:0}:x,now());received++;if(x.valid&&x.weight_g!==null){trace.push(x.weight_g);if(trace.length>90)trace.shift();}render();}
 function radioBlocked() {
  return busyScale || calBusy() || calPending || tareRequest.pending || saving ||
    !!pendingEntry || !!pendingDispatch || $('receiptDialog').open;
@@ -272,6 +274,7 @@ function calBusy(){return calBusyState(calibration?.state)||calBusyState(latestS
 function receiveCalibration(c){calibration=c;calAt=now();renderCalibration();}
 function renderCalibration(){
  if(!$('calBegin'))return;
+ renderMetrics(readMetrics(latestScale,now()-latestScaleAt,now()-metricSampleAt,mode==='demo'));
  const c=calibration,fresh=c&&now()-calAt<1200,state=c?.state??-1,busy=calBusyState(state),blocked=busyScale||busyRFID||calPending||tareRequest.pending||saving||!!pendingEntry||!!pendingDispatch||$('receiptDialog').open;
  let [title,instruction]=calibrationStep(fresh?state:-1).map(tr);
  if(mode==='demo'&&fresh&&state===6){title=tr('Đã lưu hệ số mô phỏng');instruction=tr('Lấy vật ra để thử lượt cân mới. Hệ số này chỉ phục vụ mô phỏng, không được ghi vào board.');}

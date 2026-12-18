@@ -45,5 +45,12 @@ int main(void){
  feed(32,-143080);assert(Cal_State()==CAL_IDLE&&fabsf(Scale_GetGram()-1000)<0.05f);
  feed(8,-143323);assert(Scale_IsLocked()&&Scale_GetGram()>1000.9f);
  puts("PASS: release-only tare, long presses never calibrate or commit a pending factor");
+ fresh();
+ assert(Scale_IsLocked() && Scale_GetFs()==10);
+ feed(1,99757);assert(fabsf(Scale_GetPP()-1.0f)<0.01f);
+ feed(1,-143080);assert(!Scale_IsLocked());
+ feed(17,-143080);
+ assert(Scale_IsLocked() && Scale_GetPP()==0 && Scale_GetTlockMs()==1700);
+ puts("PASS: OLED diagnostics, 8-sample spread, settling time and HX711 rate");
  puts("ALL NATIVE CALIBRATION TESTS PASSED");return 0;
 }

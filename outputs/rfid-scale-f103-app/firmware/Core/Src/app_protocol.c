@@ -119,8 +119,15 @@ void App_Publish(int32_t raw,float grams,uint8_t stable,uint8_t taring)
   char weight[24]="null",json[320];
   if(sampleCount && tick-sampleAt<=500 && Scale_WindowFull() && !taring && isfinite(grams) && fabsf(grams)<100000){int32_t dg=(int32_t)lroundf(grams*10);uint32_t mag=dg<0?(uint32_t)-dg:(uint32_t)dg;
     snprintf(weight,sizeof(weight),"%s%lu.%lu",dg<0?"-":"",(unsigned long)(mag/10),(unsigned long)(mag%10));}
-  int n=snprintf(json,sizeof(json),"{\"protocol\":1,\"weight_g\":%s,\"raw\":%ld,\"stable\":%u,\"valid\":%u,\"tare_done\":%u,\"status\":%d,\"sample\":%lu,\"ms\":%lu,\"tare_supported\":1,\"tare_seq\":%lu,\"cal_supported\":1,\"cal_state\":%u,\"cal_revision\":%lu}",
-    weight,(long)raw,valid?stable:0,valid,!taring,(sampleCount&&tick-sampleAt<=500)?0:-1,(unsigned long)sampleCount,(unsigned long)tick,(unsigned long)tareSequence,Cal_State(),(unsigned long)Cal_Revision());
+  /* Same measurements and rounding as UI_Draw, including during CAL.
+   * A zero lock duration means no completed load transition since boot.
+   * Keep MID 1 under 320 bytes even with all counters at UINT32_MAX. */
+  float pp=Scale_GetPP();
+  long ppDg=Scale_WindowFull() && !taring && isfinite(pp) && pp>=0 && pp<100000000.0f
+      ? lroundf(pp*10.0f) : -1L;
+  unsigned long lockDs=(unsigned long)lroundf((Scale_GetTlockMs()/1000.0f)*10.0f);
+  int n=snprintf(json,sizeof(json),"{\"protocol\":1,\"weight_g\":%s,\"raw\":%ld,\"stable\":%u,\"valid\":%u,\"tare_done\":%u,\"status\":%d,\"sample\":%lu,\"ms\":%lu,\"tare_supported\":1,\"tare_seq\":%lu,\"cal_supported\":1,\"cal_state\":%u,\"cal_revision\":%lu,\"pp_dg\":%ld,\"lock_ds\":%lu,\"fs_hz\":%u}",
+    weight,(long)raw,valid?stable:0,valid,!taring,(sampleCount&&tick-sampleAt<=500)?0:-1,(unsigned long)sampleCount,(unsigned long)tick,(unsigned long)tareSequence,Cal_State(),(unsigned long)Cal_Revision(),ppDg,lockDs,(unsigned)Scale_GetFs());
   if(n>0 && (unsigned)n<sizeof(json)){memcpy(pendingTelemetry,json,n);telemetrySize=(uint16_t)n;}
   n=snprintf(pendingCalibration,sizeof(pendingCalibration),"{\"state\":%u,\"error\":%u,\"saved\":%u,\"reference_dg\":%lu,\"factor_milli\":%ld,\"candidate_milli\":%ld,\"progress\":%lu,\"revision\":%lu,\"request\":%lu,\"result\":%u,\"buttons\":%u}",
     Cal_State(),Cal_Error(),Cal_HasSaved(),(unsigned long)Cal_ReferenceDG(),(long)lroundf(Cal_Factor()*1000),(long)lroundf(Cal_Candidate()*1000),(unsigned long)Cal_Progress(),(unsigned long)Cal_Revision(),(unsigned long)calRequest,calResult,0U);

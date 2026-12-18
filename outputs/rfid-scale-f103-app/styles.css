@@ -207,3 +207,35 @@ fieldset.rf-field{margin:0;border:0;padding:0}
  .rf-page input,.rf-field select{font-size:1rem}
  .rf-ports button,.rf-tabs button{min-height:2.5rem}
 }
+
+/* Calibration diagnostics */
+.cal-metrics{border:1px solid var(--line);border-radius:.7rem;background:var(--surface);margin-bottom:1rem}
+.metric-grid,.metric-help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:1rem 0}
+.metric-grid>div,.metric-help p{min-width:0;padding:0 1.15rem}
+.metric-grid>div+div,.metric-help p+p{border-left:1px solid var(--line)}
+.metric-grid h3,.metric-grid>div>div{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .65rem}
+.metric-grid h3{font-size:.9rem;font-weight:550;margin:0}
+.metric-grid b,.metric-help b{color:var(--blue-deep);font:600 .9rem monospace}
+.metric-grid b{display:inline-grid;place-items:center;min-width:1.8rem;height:1.65rem;border-radius:.4rem;background:var(--selection)}
+.metric-grid strong{font-size:1.55rem;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.metric-grid>div>div{margin:.35rem 0 .1rem}
+.metric-grid small,.metric-grid span,.cal-metrics p{color:var(--muted);font-size:.82rem}
+.metric-grid span{font-size:.76rem}
+.metric-grid [data-state=ok]{color:var(--good)}
+.metric-grid [data-state=check]{color:var(--warn)}
+.cal-metrics details{border-top:1px solid var(--line);margin:0;padding:0 1.15rem;font-size:.85rem}
+.cal-metrics summary{padding:.65rem 0;min-height:2.5rem;cursor:pointer;color:var(--blue-deep);font-weight:550}
+.cal-metrics p{line-height:1.55;margin:0}
+.cal-metrics #metricNote{padding:0 1.15rem .7rem}
+.metric-help{margin:0 -1.15rem}
+.cal-metrics details>p{border-top:1px solid var(--line);padding:.65rem 0 1rem}
+@media(max-width:760px){
+ .metric-grid,.metric-help{grid-template-columns:1fr;padding:.15rem .9rem}
+ .metric-grid>div,.metric-help p{padding:.65rem 0}
+ .metric-grid>div+div,.metric-help p+p{border-left:0;border-top:1px solid var(--line)}
+ .metric-grid>div{display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem}
+ .metric-grid>div>div{grid-area:1/2/3;flex-direction:column;align-items:end;justify-content:center;margin:0;gap:.1rem}
+ .metric-grid strong{font-size:1.2rem}
+ .metric-grid small{grid-area:2/1}
+ .metric-grid h3{font-size:.825rem;flex-wrap:nowrap}
+}

@@ -74,6 +74,22 @@
 
   <div class="page" data-view="calibration" hidden>
     <div class="section-toolbar"><p>Hiệu chuẩn 2 điểm</p><span id="calSavedBadge" class="badge">Chưa đọc bộ nhớ board</span></div>
+    <section class="cal-metrics" aria-label="Tín hiệu hiệu chuẩn">
+      <div class="metric-grid">
+        <div><h3><b>pp</b>Độ dao động</h3><div><strong id="metricPP">—</strong><span id="metricPPStatus"></span></div><small>Mục tiêu ≤ 1,0 g</small></div>
+        <div><h3><b>t</b>Thời gian ổn định</h3><div><strong id="metricT">—</strong><span id="metricTStatus"></span></div><small>Mục tiêu ≤ 2,0 s</small></div>
+        <div><h3><b>f</b>Tốc độ lấy mẫu</h3><div><strong id="metricF">—</strong><span id="metricFStatus"></span></div><small>Tham khảo 10–12 Hz</small></div>
+      </div>
+      <p id="metricNote" hidden></p>
+      <details><summary>Cách đọc các chỉ số</summary>
+        <div class="metric-help">
+          <p><b>pp</b> Chênh lệch giữa mẫu cao nhất và thấp nhất trong 8 mẫu gần nhất. Càng nhỏ càng tốt. Nếu vượt 1 g, thử tránh gió, rung và không chạm bàn cân.</p>
+          <p><b>t</b> Từ lúc cân phát hiện thay đổi tải đến khi ổn định lại. Đây là kết quả lần gần nhất. Khi chưa đổi tải, app hiện dấu gạch ngang. Nếu thường xuyên vượt 2 giây, kiểm tra rung và cách đặt tải.</p>
+          <p><b>f</b> Số mẫu HX711 nhận được trong khoảng một giây. Ưu tiên tốc độ đều. Nếu thường xuyên dưới 10 Hz, kiểm tra nguồn và dây tín hiệu.</p>
+        </div>
+        <p>Đây là mục tiêu tham khảo. Cân xác nhận ổn định khi pp dưới 2,5 g liên tục 1 giây. Mỗi mốc hiệu chuẩn cần ít nhất 32 mẫu thô ổn định trong tối thiểu 2,5 giây. Hãy chờ app xác nhận mốc.</p>
+      </details>
+    </section>
     <div class="cal-layout">
       <section class="settings-panel cal-workflow" aria-label="Quy trình hiệu chuẩn">
         <ol class="cal-steps"><li id="calStepZero"><span>01</span>Không tải</li><li id="calStepLoad"><span>02</span>Có tải</li><li id="calStepSave"><span>03</span>Kiểm tra & lưu</li></ol>

@@ -9,7 +9,7 @@ CRC16-XMODEM over all bytes after 5A and before CRC. Maximum host payload 64.
 
 | Direction | MID | Payload |
 |---|---|---|
-| MCU → app | 01 | UTF-8 JSON, protocol=1, weight_g/raw/stable/valid/tare_done/status/sample/ms/tare_supported/tare_seq |
+| MCU → app | 01 | UTF-8 JSON, protocol=1, weight_g/raw/stable/valid/tare_done/status/sample/ms/tare_supported/tare_seq/cal_supported/cal_state/cal_revision/pp_dg/lock_ds/fs_hz |
 | Bidirectional | 10 | Opaque Nation NRN stream bytes; may split a Nation frame |
 | app → MCU | 02 | Empty; request tare, acknowledged by new tare_seq |
 | app → MCU | 03 | Calibration: opcode:u8, reference_dg:u32LE, request_id:u32LE |
@@ -92,3 +92,10 @@ no valid saved record exists. Use the accompanying updater; mass erase or older
 Source base: user's can_da2_project_clean/can_da2, USB update revision 08/12/2026.
 Only the copy inside this app was changed. Tests with mock USB are not a
 substitute for DMA scheduling, sustained RFID traffic, real DTR and board tests.
+
+## Optional MID 01 calibration diagnostics
+
+- `pp_dg` is the peak-to-peak spread over the last eight HX711 samples, rounded to tenths of a gram. A value of −1 marks an incomplete window or tare.
+- `lock_ds` is the most recent completed settling duration in tenths of a second. Zero means no measured transition since boot. It remains unchanged until the next completed transition.
+- `fs_hz` counts HX711 samples per firmware interval of approximately one second. Zero means the first interval is incomplete.
+- Diagnostics remain available during calibration even when valid is 0. Ignore stale or stalled samples and nonzero status. Do not infer these metrics from downsampled USB weights. Older firmware can omit all three fields.

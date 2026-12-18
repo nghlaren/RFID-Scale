@@ -1,5 +1,17 @@
 # Hiệu chuẩn cân F103 — qua app
 
+## Theo dõi tín hiệu khi lấy mốc
+
+| Chỉ số | Mục tiêu tham khảo | Cách đọc |
+| --- | --- | --- |
+| pp | ≤ 1,0 g | Giá trị lớn nhất trừ nhỏ nhất của 8 mẫu liên tiếp. Đợi tải đứng yên trước khi đánh giá. |
+| t | ≤ 2,0 s | Thời gian từ lúc cân phát hiện thay đổi tải đến khi ổn định trở lại, gồm cả 1 giây xác nhận. App giữ kết quả gần nhất và hiện dấu gạch ngang khi chưa có kết quả. |
+| f | 10–12 Hz | Số mẫu HX711 trong khoảng một giây. Board này báo 12 Hz khi thử. Tốc độ cập nhật màn hình khoảng 5 lần/giây. |
+
+Các mốc trên giúp so sánh giữa những lần thử cùng điều kiện. Chúng không quyết định có được lưu hệ số hay không. Thử đặt và lấy cùng một vật vài lần, đọc t sau mỗi lần ổn định và theo dõi pp khi tay đã rời mặt cân. Nếu pp nhỏ nhưng số cân trôi dần, hãy chờ nhiệt độ ổn định rồi kiểm tra lại mốc 0.
+
+Bộ nhận biết ổn định yêu cầu pp chưa làm tròn dưới 2,5 g liên tục 1 giây. Bước lấy mốc dùng riêng tối thiểu 32 mẫu thô trong ít nhất 2,5 giây và tự lấy lại nếu biên độ vượt ngưỡng. Ở 12 Hz, cần khoảng 2,7 giây hoặc lâu hơn cho mỗi mốc. Hãy chờ app chuyển bước.
+
 ## Phần cứng và hiển thị
 
 - Nút TARE nối PB12, nhấn kéo xuống GND.
