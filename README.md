@@ -13,6 +13,9 @@ Các mốc dưới đây là trạng thái kỹ thuật của từng phiên bả
 | [10/12/2026 — app trạm cân và hiệu chuẩn](https://github.com/nghlaren/RFID-Scale/tree/e7aec92) | Giao thức dùng chung cân/RFID, trừ bì và hiệu chuẩn qua app/PB12; lưu hệ số; kho theo EPC | Giải quyết việc không nhận cân và RFID cùng lúc của bản 08/12. Mặc định anten 4; 53 kiểm thử phần mềm đạt. Chưa kiểm chứng độ chính xác bằng tải chuẩn. |
 | 10/12/2026 — giao diện, dữ liệu và cơ khí | Thiết kế lại giao diện app đẹp hơn, bổ sung các tính năng mới; file STEP đáy vỏ cân và hộp OLED + nút nhấn| Hoàn thiện thao tác và khả năng khôi phục dữ liệu; bổ sung CAD phục vụ in thử. Cơ khí vẫn cần đo, in và lắp kiểm tra. |
 | [12/12/2026 — giao diện sáng/tối và VN/EN](https://github.com/nghlaren/RFID-Scale/tree/3ba7d81934c56bbddf63b09b0cad9e01c3d10768/outputs/rfid-scale-f103-app) | Đổi giao diện và ngôn ngữ ngay trong phiên cân. Trình duyệt ghi nhớ từng lựa chọn. | Giữ nguyên số cân, EPC và bước hiệu chuẩn khi đổi ngôn ngữ trong mô phỏng. Firmware giữ nguyên từ bản 10/12. |
+| [18/12/2026 — điều khiển RFID](https://github.com/nghlaren/RFID-Scale/tree/b04e849eda35212addb6f78948a68a9efdccda63/outputs/rfid-scale-f103-app) | Chọn nhiều anten, chỉnh công suất từng cổng và Baseband. LED xanh báo EPC hợp lệ. | Giới hạn 15 dBm mỗi cổng. PB12 chỉ trừ bì khi thả nút. Hiệu chuẩn chuyển hoàn toàn sang app. |
+| [18/12/2026 — theo dõi hiệu chuẩn](https://github.com/nghlaren/RFID-Scale/tree/a1b69d9df53aac3df67d2079b65b976620fe16f2/outputs/rfid-scale-f103-app) | STM32 gửi thêm pp, t và f qua USB-C. | Theo dõi độ dao động, thời gian ổn định và tốc độ lấy mẫu ngay trong lúc lấy mốc. |
+| [18/12/2026 — OLED ba dòng](https://github.com/nghlaren/RFID-Scale/tree/3c13e2492c10a60f5876ce77579aa92782672bcd/outputs/rfid-scale-f103-app) | Bỏ tiêu đề, tăng cỡ chữ và căn giữa số cân. | Hiển thị đủ 10.000,0 g và giữ ba chỉ số trong giai đoạn hiệu chuẩn. |
 
 Nguồn và README của từng mốc vẫn xem được qua các liên kết phiên bản trên. Kết quả đo của từng mốc được giữ riêng ở mục **Kết quả kiểm chứng** bên dưới.
 
@@ -52,9 +55,9 @@ Bootloader dùng vùng 8 KiB đầu Flash; project đã đặt ứng dụng tạ
 ## Chức năng chính
 
 - Đọc loadcell và RFID đồng thời qua một USB-C, hiển thị cân trên OLED và app.
-- Trừ bì từ app có xác nhận; hiệu chuẩn hai điểm trên app hoặc nút TARE PB12, lưu hệ số vào Flash. Nút còn lại là RESET NRST.
+- Trừ bì từ app hoặc nút TARE PB12. Hiệu chuẩn hai điểm và lưu hệ số vào Flash qua app. NRST dùng để reset.
 - App có năm mục: cân, hiệu chuẩn, sản phẩm, xuất hàng và cài đặt. Thanh bên ghim/tự thu, giao diện co giãn theo cửa sổ.
-- Chốt EPC + khối lượng khi cân ổn định, đọc lại một thẻ; ngăn nhiều thẻ và nhập trùng. Anten mặc định **4**.
+- Chốt EPC + khối lượng khi cân ổn định, đọc lại một thẻ; ngăn nhiều thẻ và nhập trùng. Mặc định là anten **4**. Trong **Cài đặt**, chọn các cổng đã gắn anten. Trình duyệt ghi nhớ tổ hợp đã chọn.
 - Tồn kho theo tên/lô/EPC, hạn dùng, biểu đồ tỷ trọng khối lượng; xuất hàng, in phiếu, CSV và sao lưu/khôi phục JSON.
 - Khôi phục hỗ trợ dữ liệu cũ thiếu thông tin; giữ bản dữ liệu lỗi trước khi thay thế và chặn ghi đè khi tab khác vừa cập nhật.
 
@@ -86,6 +89,22 @@ Sơ đồ kết nối và ngân sách nguồn của phương án hiện tại n�
 Mở file `pcb_RFID_scale.kicad_pro` bằng KiCad để xem toàn bộ thiết kế.
 
 ## Kết quả kiểm chứng
+
+### Ba lần cập nhật ngày 18/12/2026
+
+| Bản nạp USB-C | Kết quả trên STM32F103C8T6 |
+| --- | --- |
+| [Điều khiển RFID · 39.596 byte](https://github.com/nghlaren/RFID-Scale/blob/b04e849eda35212addb6f78948a68a9efdccda63/outputs/rfid-scale-f103-app/firmware/build/rfid-f103-app.bin) | Trong 3,5 giây, nhận 19 bản tin cân và 1.047 lượt đọc từ 11 EPC, gồm 512 lượt ở ANT 3 và 535 lượt ở ANT 4. Không có lỗi CRC. |
+| [Chỉ số hiệu chuẩn · 39.788 byte](https://github.com/nghlaren/RFID-Scale/blob/a1b69d9df53aac3df67d2079b65b976620fe16f2/outputs/rfid-scale-f103-app/firmware/build/rfid-f103-app.bin) | Chrome hiển thị pp, t và f khi chuẩn bị lấy mốc không tải. Đã hủy trước khi lưu hệ số. |
+| [OLED ba dòng · 41.744 byte](outputs/rfid-scale-f103-app/firmware/build/rfid-f103-app.bin) | Đọc lại Flash khớp toàn bộ 41.744 byte. Bản build lại từ mã nguồn có cùng SHA-256. App đạt 69/69 kiểm thử Node. |
+
+[Biên bản thử trên board](outputs/rfid-scale-f103-app/HARDWARE_TEST.md) · [Thông tin bản build](outputs/rfid-scale-f103-app/firmware/build/manifest.json) · [Hướng dẫn hiệu chuẩn](outputs/rfid-scale-f103-app/CALIBRATION.md)
+
+![OLED khi cân ổn định, đạt 10 kg, cân động và quá tải](docs/images/oled-128x64.png)
+
+*Ảnh dựng từ bộ đệm 128 × 64 pixel của firmware. Số liệu minh họa. Độ chia 0,1 g dùng để hiệu chỉnh. Độ chính xác toàn dải vẫn cần kiểm tra với tải chuẩn.*
+
+### Các lần kiểm tra trước
 
 **App ngày 12/12/2026** đạt 56/56 ca kiểm thử phần mềm. [Ba ca mới](outputs/rfid-scale-f103-app/tests/preferences.test.mjs) kiểm tra việc khôi phục tùy chọn, dịch thông báo và tiêu đề CSV, hiển thị lịch sử nhập và xuất ở cả hai ngôn ngữ. Mình đã thử chuyển VN/EN trong lúc cân và hiệu chuẩn bằng mô phỏng.
 
@@ -154,4 +173,4 @@ Firmware STM32F407VE trước đây còn trong [lịch sử Git trước lần c
 - [`docs/03b_tich_hop_Nation_15dBm.md`](docs/03b_tich_hop_Nation_15dBm.md): giao tiếp Nation và thiết kế nguồn ở 15 dBm.
 - [`docs/images/`](docs/images/): ảnh thực tế của cân, PCB và quá trình thử nghiệm.
 
-Tài liệu thiết kế có cả yêu cầu dự kiến và phương án trước đây. Firmware hiện tại thuộc bản 10/12/2026, app được cập nhật ngày 12/12/2026. Ghi chú 08/12 lưu cấu hình của mốc trước.
+Tài liệu thiết kế có cả yêu cầu dự kiến và phương án trước đây. App và firmware hiện tại được cập nhật ngày 18/12/2026. Ghi chú 08/12 lưu cấu hình của mốc trước.
