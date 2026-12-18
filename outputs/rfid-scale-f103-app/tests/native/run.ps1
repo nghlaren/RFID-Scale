@@ -11,4 +11,8 @@ try {
  if($LASTEXITCODE -ne 0){throw 'LED compile failed'}
  & ./firmware/build/tag-led-test.exe
  if($LASTEXITCODE -ne 0){throw 'LED tests failed'}
+ & gcc -std=c11 -Wall -Wextra -Werror -static -Ifirmware/Core/Inc tests/native/oled_test.c firmware/Core/Src/fonts.c -lm -o firmware/build/oled-test.exe
+ if($LASTEXITCODE -ne 0){throw 'OLED compile failed'}
+ & ./firmware/build/oled-test.exe
+ if($LASTEXITCODE -ne 0){throw 'OLED tests failed'}
 } finally {Pop-Location}

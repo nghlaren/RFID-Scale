@@ -3,6 +3,8 @@
 #include "calibration.h"
 #include "ssd1306.h"
 #include <stdio.h>
+#include <string.h>
+#include "oled_glyphs.h"
 #include <math.h>
 
 #define SHOW_01G  SCALE_FINE_DISPLAY
@@ -26,6 +28,69 @@ static void fmtRoundD(char *s, size_t n, float g)
   snprintf(s, n, "%ld g", v);
 }
 #endif
+
+
+/* Proportional punctuation leaves room for all digits of 10000.0 g.
+ * Glyphs are stored column zero first in the low bit of each row. */
+#define GLYPH_HEIGHT(table) (sizeof (table)[0] / sizeof (table)[0][0])
+static unsigned drawRun(const char *s, unsigned x, unsigned y, int mass, int draw)
+{
+  const char *keys = mass ? MassKeys : StatsKeys;
+  while (*s) {
+    const char *key = strchr(keys, *s++);
+    if (!key) continue;
+    unsigned i = (unsigned)(key - keys);
+    unsigned advance = mass ? MassAdvance[i] : StatsAdvance[i];
+    if (draw) {
+      const uint16_t *rows = mass ? MassRows[i] : StatsRows[i];
+      unsigned height = mass ? GLYPH_HEIGHT(MassRows) : GLYPH_HEIGHT(StatsRows);
+      for (unsigned r = 0; r < height; ++r)
+        for (unsigned b = rows[r], k = 0; b; b >>= 1, ++k)
+          if (b & 1U) SSD1306_DrawPixel(x + k, y + r, 1);
+    }
+    x += advance;
+  }
+  return x;
+}
+
+static void centerText(unsigned y, const char *s)
+{
+  const Font_t *font = strlen(s)*Font_11x18.width <= SSD1306_WIDTH ? &Font_11x18 : &Font_7x11;
+  unsigned w = strlen(s)*font->width;
+  SSD1306_DrawString(w < SSD1306_WIDTH ? (SSD1306_WIDTH-w)/2 : 0, y, s, font);
+}
+
+static void drawStats(void)
+{
+  char pp[16], tl[16], line[48];
+  fmtTenth(pp, sizeof pp, Scale_GetPP(), "");
+  fmtTenth(tl, sizeof tl, Scale_GetTlockMs()/1000.0f, "");
+  unsigned f = Scale_GetFs();
+  snprintf(line, sizeof line, "pp:%s t:%ss f:%u", pp, tl, f);
+  unsigned w = drawRun(line,0,0,0,0);
+  if (w > SSD1306_WIDTH) {
+    snprintf(line, sizeof line, "pp:%s t:%s f:%u", pp, tl, f);
+    w = drawRun(line,0,0,0,0);
+  }
+  if (w > SSD1306_WIDTH) {
+    snprintf(line, sizeof line, "pp%s t%s f%u", pp, tl, f);
+    w = drawRun(line,0,0,0,0);
+  }
+  if (w <= SSD1306_WIDTH) {
+    drawRun(line,(SSD1306_WIDTH-w)/2,50,0,1);
+  } else {
+    /* A large transient can otherwise push the sample rate off screen. */
+    if (strlen(line) > SSD1306_WIDTH/Font_7x11.width) {
+      if (strlen(pp)>4) pp[strcspn(pp,".")] = 0;
+      if (strlen(tl)>4) tl[strcspn(tl,".")] = 0;
+      snprintf(line, sizeof line, "pp%s t%s f%u", pp, tl, f);
+    }
+    if (strlen(line) > SSD1306_WIDTH/Font_7x11.width)
+      snprintf(line, sizeof line, "pp%s t%s f%u", strlen(pp)>4 ? ">999" : pp,
+               strlen(tl)>3 ? ">99" : tl, f);
+    centerText(52, line);
+  }
+}
 
 static uint8_t oledOk = 0;
 
@@ -66,33 +131,28 @@ void UI_Draw(void)
     SSD1306_DrawString(0,51,action,&Font_7x11);
     SSD1306_Update();return;
   }
-  SSD1306_DrawString(0, 0, "CAN DIEN TU", &Font_7x11);
-
   const char *st = Scale_IsTaring() ? "DANG ZERO" : (Scale_IsLocked() ? "ON DINH" : "DANG CAN");
-  SSD1306_DrawString(0, 12, st, &Font_7x11);
+  centerText(0, st);
 
   if (!Scale_WindowFull() || Scale_IsTaring()) {
-    SSD1306_DrawString(0, 28, "...", &Font_11x18);
+    unsigned width = drawRun("...",0,0,1,0);
+    drawRun("...",(SSD1306_WIDTH-width)/2,15,1,1);
   } else {
     float g = Scale_GetGram();
     if (g > MAX_G) {
-      SSD1306_DrawString(0, 28, "QUA TAI", &Font_11x18);
+      centerText(23, "QUA TAI");
     } else {
 #if SHOW_01G
       fmtTenth(buf, sizeof buf, g, " g");
 #else
       fmtRoundD(buf, sizeof buf, g);
 #endif
-      SSD1306_DrawString(0, 28, buf, &Font_11x18);
+      unsigned width = drawRun(buf,0,0,1,0);
+      if (width <= SSD1306_WIDTH) drawRun(buf,(SSD1306_WIDTH-width)/2,18,1,1);
+      else centerText(23,buf);
     }
   }
-
-  // dong duoi: dao dong (g) | t_lock (s) | so mau/giay
-  char pp[16], tl[16];
-  fmtTenth(pp, sizeof pp, Scale_GetPP(), "");
-  fmtTenth(tl, sizeof tl, Scale_GetTlockMs() / 1000.0f, "");
-  snprintf(buf, sizeof buf, "pp:%.7s t:%.7ss f:%u", pp, tl, (unsigned)Scale_GetFs());
-  SSD1306_DrawString(0, 53, buf, &Font_7x11);
-
+  for (unsigned x=0; x<SSD1306_WIDTH; ++x) SSD1306_DrawPixel(x,46,1);
+  drawStats();
   SSD1306_Update();
 }
