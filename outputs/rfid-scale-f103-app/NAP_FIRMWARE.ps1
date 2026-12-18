@@ -1,7 +1,10 @@
 $ErrorActionPreference = 'Stop'
 $appRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$runtime = Get-ChildItem -Path 'C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime*\dependencies\python\python.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-$taskPython = if ($runtime) { $runtime.FullName } else { (Get-Command python -ErrorAction Stop).Source }
+$taskPython = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
+if (-not (Test-Path -LiteralPath $taskPython -PathType Leaf)) {
+    $runtime = Get-ChildItem -Path 'C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime*\dependencies\python\python.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $taskPython = if ($runtime) { $runtime.FullName } else { (Get-Command python -ErrorAction Stop).Source }
+}
 $env:PYTHONPATH = Join-Path $appRoot 'firmware\USB_Update\deps'
 Write-Host 'Ngat USB-C trong app va Disconnect Nextwaves truoc khi nap.'
 Write-Host 'Chi chon BIN link tai 0x08002000. Cong cu se kiem tra va verify.'

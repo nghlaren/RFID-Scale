@@ -5,16 +5,13 @@ import {F103Device} from './device.js';
 import {TareRequest,supportsTare,TARE_COMMAND} from './tare.js';
 import {WeighSession,LineDecoder,parseScale,csv,SAMPLE_EPC,SCALE_TTL,validateMetadata,inventoryIndex,inventoryMessage} from './core.js';
 import {warehouseKey,readWarehouse,stockIndex,addStock,dispatchStock,transactWarehouse} from './warehouse.js';
-import {SerialLink,NRNReader} from './nrn.js';
+import {radioControls} from './radio-panel.js';
 const $=id=>document.getElementById(id),model=new WeighSession();
 let mode='real',scale=null,rfid=null,scalePort=null,rfidPort=null,busyScale=false,busyRFID=false,received=0,trace=[],logs=[],records=[],storageBroken=false;
 let sim=null,demoTarget=0,demoWeight=0,demoSample=0,demoTicks=0,demoStable=false,demoTags=[],demoPaused=false;
 let ledger={version:2,revision:0,records:[],shipments:[]},stock=new Map(),pendingDispatch=null,shownReceipt=null,saving=false;
 let pendingEntry=null,storedEPCs=new Map(),recentRFID=new Map(),lastInventoryNotice="";
 const tareRequest=new TareRequest();let latestScale=null,latestScaleAt=-Infinity,demoZero=0,demoTareUntil=0,demoTareSeq=0;
-const antennaKey='rfid-f103-antenna';
-try{const saved=localStorage.getItem(antennaKey);if(['1','2','3','4','3,4'].includes(saved))$('antenna').value=saved;}catch{}
-$('antenna').addEventListener('change',()=>{try{localStorage.setItem(antennaKey,$('antenna').value);}catch{} });
 let calibration=null,calAt=-Infinity,calPending=false,calMessage='',demoCalTimer=null;
 const displayDate=s=>s?s.split('-').reverse().join('/'):'—';
 const now=()=>performance.now(),fmt=n=>n.toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -48,10 +45,24 @@ function renderInventory(t){
 }
 window.addEventListener('storage',e=>{if(e.key===key()||e.key==='rfid-scale-records-v1-'+mode||e.key===null){loadRecords();render();}});
 function ingest(x){if(x.cal_revision!==undefined&&latestScale?.cal_revision!==undefined&&x.cal_revision!==latestScale.cal_revision){model.reset();recentRFID.clear();trace=[];}latestScale=x;latestScaleAt=now();const wasPending=tareRequest.pending;tareRequest.observe(x,now());if(wasPending&&!tareRequest.pending){model.reset();notice(tareRequest.message,tareRequest.result==='success'?'success':'error');}model.ingest(tareRequest.pending?{...x,valid:0,stable:0}:x,now());received++;if(x.valid&&x.weight_g!==null){trace.push(x.weight_g);if(trace.length>90)trace.shift();}render();}
-function rfidOnline(){return mode==='demo'?!!sim:!!rfid?.running;}
+function radioBlocked() {
+ return busyScale || calBusy() || calPending || tareRequest.pending || saving ||
+   !!pendingEntry || !!pendingDispatch || $('receiptDialog').open;
+}
+const radio=radioControls({
+ blocked:radioBlocked,log,
+ onTag:tag=>observeRFID(tag.epc,tag.antenna),
+ onBusy:busy=>{
+   busyRFID=busy;
+   recentRFID.clear();
+   model.reset();
+   render();
+ }
+});
+function rfidOnline(){return radio.online();}
 function render(){const t=now();const wasPending=tareRequest.pending;tareRequest.tick(t);if(wasPending&&!tareRequest.pending){model.reset();notice(tareRequest.message,'error');}
  const tareFresh=t-latestScaleAt<=SCALE_TTL;
- $('tare').disabled=calBusy()||calPending||tareRequest.pending||busyScale||!!pendingEntry||!!pendingDispatch||saving||$('receiptDialog').open||!tareFresh||(mode==='real'&&(!scale||!supportsTare(latestScale)));
+ $('tare').disabled=busyRFID||calBusy()||calPending||tareRequest.pending||busyScale||!!pendingEntry||!!pendingDispatch||saving||$('receiptDialog').open||!tareFresh||(mode==='real'&&(!scale||!supportsTare(latestScale)));
  setText('demoDrop',demoPaused?tr('Tiếp tục'):tr('Mất dữ liệu'));
  $('tare').textContent=tareRequest.pending?tr('Đang trừ bì…'):tr('Trừ bì');
  setText('tareStatus',tr(tareRequest.message)||(mode==='real'&&scale&&tareFresh&&!supportsTare(latestScale)?tr('Cần nạp firmware hỗ trợ trừ bì từ app.'):''));renderInventory(t);renderDispatch(t);const s=model.state(t,rfidOnline()),x=model.scale,fresh=x&&t-model.at<=SCALE_TTL&&t-model.advancedAt<=SCALE_TTL;const weight=fresh&&x.valid&&x.weight_g!==null?x.weight_g:null;
@@ -59,7 +70,7 @@ function render(){const t=now();const wasPending=tareRequest.pending;tareRequest
  $('liveStatus').textContent=mode==='demo'?tr('Mô phỏng'):fresh?tr('Trực tiếp'):tr('Ngoại tuyến');$('liveStatus').classList.toggle('online',!!fresh);$('lastUpdate').textContent=fresh?tr('Cập nhật ')+Math.round(t-model.at)+tr(' ms trước'):tr('Không có dữ liệu mới');$('sampleInfo').textContent=received.toLocaleString(locale())+(isEnglish()&&received===1?' message':tr(' bản tin'));
  const gateText=calBusy()?tr('Đang hiệu chuẩn / chưa thể nhập hoặc xuất hàng'):storageBroken?tr('Không thể lưu: lỗi bộ nhớ trình duyệt'):pendingEntry?tr('Đã chốt / chờ hoàn tất thông tin lô'):s.ok&&stock.has(s.epc)?tr('EPC đã có trong kho / có thể xuất hàng'):tr(s.reason);if($('gate').textContent!==gateText)$('gate').textContent=gateText;$('gate').className='gate '+s.tone;$('gate').hidden=!fresh&&!storageBroken&&!calBusy()&&!pendingEntry;$('save').disabled=calBusy()||calPending||tareRequest.pending||!s.ok||storageBroken||!!pendingEntry||!!pendingDispatch||saving||stock.has(s.epc);
  const preview=!model.active;const tags=preview?(rfidOnline()?[...recentRFID].filter(([,v])=>t-v.at<=2000).map(([epc,v])=>({epc,last:v.at,antenna:v.antenna})):[]):[...model.tags.values()];$('epc').textContent=tags.length===1?tags[0].epc:tags.length>1?tags.length+tr(' thẻ trong vùng đọc'):tr('Chờ đọc thẻ');$('tagInfo').textContent=tags.length===1&&preview?tr('Anten ')+tags[0].antenna+tr('. Lấy vật ra rồi đặt lại để bắt đầu lượt cân.'):tags.length===1?tr('Anten ')+tags[0].antenna+'. '+(t-tags[0].last>2000?tr('Không còn thấy thẻ.'):tr('Đã nhận thẻ của lượt cân.')):tags.length>1?tags.map(v=>v.epc).join(' / '):tr('Đặt thẻ gần anten');
- $('tagInfo').hidden=!rfidOnline();$('scaleDot').className='connection-state '+(fresh?'on':'');$('scaleDot').textContent=fresh?tr('Đang nhận dữ liệu'):tr('Chưa có dữ liệu');$('rfidDot').className='connection-state '+(rfidOnline()?'on':'');$('rfidDot').textContent=rfidOnline()?tr('Đang quét thẻ'):tr('Chưa kết nối');$('scaleConnect').disabled=busyScale||mode==='demo';$('rfidConnect').disabled=busyRFID||mode==='demo';$('demoToggle').disabled=calBusy()||calPending||tareRequest.pending||busyScale||busyRFID||!!pendingEntry||!!pendingDispatch||saving||$('receiptDialog').open;$('scaleConnect').textContent=busyScale?tr('Đang mở…'):scale?tr('Ngắt kết nối'):tr('Kết nối');$('scaleConnect').setAttribute('aria-busy',String(busyScale));$('rfidConnect').textContent=busyRFID?tr('Đang mở…'):rfid?tr('Ngắt kết nối'):tr('Kết nối RFID');$('antenna').disabled=!!rfid||busyRFID||mode==='demo';
+ $('tagInfo').hidden=!rfidOnline();$('scaleDot').className='connection-state '+(fresh?'on':'');$('scaleDot').textContent=fresh?tr('Đang nhận dữ liệu'):tr('Chưa có dữ liệu');$('rfidDot').className='connection-state '+(rfidOnline()?'on':'');$('rfidDot').textContent=busyRFID?tr('Đang cấu hình RFID…'):rfidOnline()?tr('Đang quét thẻ'):scale?.ready&&!busyScale?tr('RFID đã dừng'):tr('Chưa kết nối');$('scaleConnect').disabled=busyScale||busyRFID||mode==='demo';$('rfidConnect').disabled=busyRFID||mode==='demo';$('demoToggle').disabled=calBusy()||calPending||tareRequest.pending||busyScale||busyRFID||!!pendingEntry||!!pendingDispatch||saving||$('receiptDialog').open;$('scaleConnect').textContent=busyScale?tr('Đang mở…'):scale?tr('Ngắt kết nối'):tr('Kết nối');$('scaleConnect').setAttribute('aria-busy',String(busyScale));$('rfidConnect').textContent=busyRFID?tr('Đang mở…'):rfid?tr('Ngắt kết nối'):tr('Kết nối RFID');radio.sync();
  const visibleTrace=fresh&&weight!==null&&trace.length>1;
  $('traceEmpty').hidden=visibleTrace;
  $('signalStatus').textContent=visibleTrace?tr('Đang cập nhật'):fresh?(weight===null?tr('Chờ số đo hợp lệ'):tr('Đang lấy mẫu')):tr('Chờ dữ liệu');
@@ -72,20 +83,31 @@ function connectionError(e,device){const message=()=>e.name==='NotFoundError'?tr
 async function closeScale(){
  if(tareRequest.pending)tareRequest.fail('Đã ngắt cân trước khi xác nhận trừ bì.');
  const device=scale;calibration=null;calAt=-Infinity;scale=rfid=null;scalePort=rfidPort=null;latestScale=null;latestScaleAt=-Infinity;recentRFID.clear();model.reset();
- if(device)await device.close();$('scaleInfo').textContent='STM32F103C8T6 / USB-C';$('rfidInfo').textContent=tr('Nation / anten ')+$('antenna').value;render();
+ radio.detach();if(device)await device.close();$('scaleInfo').textContent='STM32F103C8T6 / USB-C';render();
 }
-async function closeRFID(){await closeScale();}
 $('scaleConnect').addEventListener('click',async()=>{
- if(scale){await closeScale();return;}if(!supported())return;
+ if(busyRFID||busyScale)return;if(scale){busyScale=true;render();try{await closeScale();}finally{busyScale=false;render();}return;}if(!supported())return;
  busyScale=true;render();let device;
  try{
+  const settings=radio.options();
   const port=await navigator.serial.requestPort({filters:[{usbVendorId:0x0483,usbProductId:0x5740}]});
   model.reset();received=0;trace=[];
-  device=new F103Device(port,ingest,tag=>{observeRFID(tag.epc,tag.antenna);render();},log,e=>{if(scale===device){void closeScale();connectionError(e,'USB-C bị ngắt');}},receiveCalibration);
-  scale=device;scalePort=port;await device.open($('antenna').value.split(',').map(Number));rfid=device;rfidPort=port;
-  $('scaleInfo').textContent=tr('USB-C đang kết nối');$('rfidInfo').textContent=tr('Nation đang đọc / anten ')+$('antenna').value;
+  device=new F103Device(port,ingest,tag=>{if(!busyRFID&&scale===device)observeRFID(tag.epc,tag.antenna);},log,e=>{if(scale===device){void closeScale();connectionError(e,'USB-C bị ngắt');}},receiveCalibration);
+  scale=device;scalePort=port;await device.open(radio.ports(),settings);if(scale!==device)return;radio.attach(device.reader);rfid=device;rfidPort=port;
+  $('scaleInfo').textContent=tr('USB-C đang kết nối');
   notice(()=>tr('Đã kết nối cân và RFID. Để cân trống 1 giây, sau đó đặt một vật có thẻ.'),'success');log('Đã xác nhận giao thức F103 v1, cân và RFID trên một USB-C.');
- }catch(e){await closeScale();connectionError(e,'Chưa kết nối được board');}finally{busyScale=false;render();}
+ }catch(e){
+   if(device && scale===device && device.ready && !device.reader.running) {
+     // Keep the independent scale and app calibration available if RF setup fails.
+     $('scaleInfo').textContent=tr('USB-C đang kết nối');
+     const reason=()=>tr('Đã kết nối cân. RFID đã dừng. ')+tr(e.message);
+     notice(reason,'error');
+     log(reason);
+   } else {
+     await closeScale();
+     connectionError(e,'Chưa kết nối được board');
+   }
+ }finally{busyScale=false;render();}
 });
 $('save').addEventListener('click',()=>{
  const s=model.state(now(),rfidOnline());if(calBusy()||calPending||!s.ok||storageBroken||pendingEntry||pendingDispatch||saving||stock.has(s.epc)){render();return;}
@@ -109,8 +131,8 @@ $('entryForm').addEventListener('submit',async e=>{
 window.addEventListener('beforeunload',e=>{if(pendingEntry||pendingDispatch||saving){e.preventDefault();e.returnValue='';}});
 $('search').addEventListener('input',renderHistory);
 $('export').addEventListener('click',()=>{const blob=new Blob([csv(records,tr)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='can-rfid-'+mode+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-function simulate(){if(demoPaused)return;if(!calibration)receiveCalibration({state:0,error:0,saved:0,reference_dg:10000,factor_milli:-243080,candidate_milli:0,progress:0,revision:0,request:0,result:0,buttons:0});calAt=now();demoTicks++;const delta=demoTarget-demoWeight;demoWeight+=delta*.34;if(Math.abs(delta)<.5)demoWeight=demoTarget;const shake=!demoStable&&demoTarget>0?Math.sin(demoTicks)*8:0;const taring=now()<demoTareUntil;if(demoTareUntil&&!taring){demoZero=demoWeight;demoTareUntil=0;}ingest({weight_g:taring?null:demoWeight+shake-demoZero,cal_supported:1,cal_state:calibration?.state??0,cal_revision:calibration?.revision??0,stable:!taring&&Math.abs(delta)<1&&demoStable?1:0,valid:taring||calBusy()?0:1,tare_done:taring?0:1,status:0,sample:++demoSample,ms:demoTicks*100,tare_supported:1,tare_seq:demoTareSeq});for(const epc of demoTags)observeRFID(epc,3);render();}
-$('demoToggle').addEventListener('click',async()=>{if(mode==='real'){await closeScale();await closeRFID();mode='demo';model.reset();received=0;trace=[];demoTarget=demoWeight=demoSample=demoTicks=demoZero=demoTareSeq=demoTareUntil=0;tareRequest.message='';latestScale=null;demoTags=[];demoStable=true;demoPaused=false;sim=setInterval(simulate,100);$('demoToggle').textContent=tr('Quay về thiết bị thật');notice(()=>tr('Đang dùng dữ liệu mô phỏng. Chờ cân trống được xác nhận rồi bấm “Đặt vật 2 kg + thẻ”.'));}else{clearInterval(sim);sim=null;recentRFID.clear();mode='real';tareRequest.message='';latestScale=null;latestScaleAt=-Infinity;model.reset();trace=[];received=0;$('demoToggle').textContent=tr('Thử mô phỏng');notice(()=>tr('Đã về chế độ thiết bị thật. Bấm Kết nối USB-C để dùng board.'));}calibration=null;calAt=-Infinity;calMessage='';clearTimeout(demoCalTimer);demoCalTimer=null;$('demoPanel').hidden=mode!=='demo';$('modeBadge').textContent=mode==='demo'?tr('Mô phỏng'):tr('Thiết bị thật');$('modeBadge').hidden=mode!=='demo';$('modeBadge').className='badge '+(mode==='demo'?'demo':'');loadRecords();render();});
+function simulate(){if(demoPaused)return;if(!calibration)receiveCalibration({state:0,error:0,saved:0,reference_dg:10000,factor_milli:-243080,candidate_milli:0,progress:0,revision:0,request:0,result:0,buttons:0});calAt=now();demoTicks++;const delta=demoTarget-demoWeight;demoWeight+=delta*.34;if(Math.abs(delta)<.5)demoWeight=demoTarget;const shake=!demoStable&&demoTarget>0?Math.sin(demoTicks)*8:0;const taring=now()<demoTareUntil;if(demoTareUntil&&!taring){demoZero=demoWeight;demoTareUntil=0;}ingest({weight_g:taring?null:demoWeight+shake-demoZero,cal_supported:1,cal_state:calibration?.state??0,cal_revision:calibration?.revision??0,stable:!taring&&Math.abs(delta)<1&&demoStable?1:0,valid:taring||calBusy()?0:1,tare_done:taring?0:1,status:0,sample:++demoSample,ms:demoTicks*100,tare_supported:1,tare_seq:demoTareSeq});radio.demoTick(demoTags);render();}
+$('demoToggle').addEventListener('click',async()=>{if(mode==='real'){await closeScale();mode='demo';radio.simulate();model.reset();received=0;trace=[];demoTarget=demoWeight=demoSample=demoTicks=demoZero=demoTareSeq=demoTareUntil=0;tareRequest.message='';latestScale=null;demoTags=[];demoStable=true;demoPaused=false;sim=setInterval(simulate,100);$('demoToggle').textContent=tr('Quay về thiết bị thật');notice(()=>tr('Đang dùng dữ liệu mô phỏng. Chờ cân trống được xác nhận rồi bấm “Đặt vật 2 kg + thẻ”.'));}else{clearInterval(sim);sim=null;radio.detach();recentRFID.clear();mode='real';tareRequest.message='';latestScale=null;latestScaleAt=-Infinity;model.reset();trace=[];received=0;$('demoToggle').textContent=tr('Thử mô phỏng');notice(()=>tr('Đã về chế độ thiết bị thật. Bấm Kết nối USB-C để dùng board.'));}calibration=null;calAt=-Infinity;calMessage='';clearTimeout(demoCalTimer);demoCalTimer=null;$('demoPanel').hidden=mode!=='demo';$('modeBadge').textContent=mode==='demo'?tr('Mô phỏng'):tr('Thiết bị thật');$('modeBadge').hidden=mode!=='demo';$('modeBadge').className='badge '+(mode==='demo'?'demo':'');loadRecords();render();});
 $('demoLoad').onclick=()=>{demoTarget=1997.34;demoStable=true;demoTags=[SAMPLE_EPC];demoPaused=false;};
 $('demoEmpty').onclick=()=>{demoTarget=0;demoStable=true;demoTags=[];demoPaused=false;};
 $('demoShake').onclick=()=>{demoStable=false;notice(()=>tr('Mô phỏng rung cân. Bấm “Đặt vật 2 kg + thẻ” để cân ổn định lại.'));};
@@ -153,7 +175,7 @@ initPreferences(() => {
  $('modeBadge').textContent=mode==='demo'?tr('Mô phỏng'):tr('Thiết bị thật');
  $('demoToggle').textContent=mode==='demo'?tr('Quay về thiết bị thật'):tr('Thử mô phỏng');
  $('scaleInfo').textContent=scale?tr('USB-C đang kết nối'):tr('Board STM32F103C8T6 / USB-C');
- $('rfidInfo').textContent=(rfid?tr('Nation đang đọc / anten '):tr('Nation / anten '))+$('antenna').value;
+ radio.refresh();
  $('notice').textContent=messageText(currentNotice);
  $('pageTitle').textContent=document.querySelector('[aria-current="page"]').dataset.title;
  renderSidebar();
@@ -250,7 +272,7 @@ function calBusy(){return calBusyState(calibration?.state)||calBusyState(latestS
 function receiveCalibration(c){calibration=c;calAt=now();renderCalibration();}
 function renderCalibration(){
  if(!$('calBegin'))return;
- const c=calibration,fresh=c&&now()-calAt<1200,state=c?.state??-1,busy=calBusyState(state),blocked=calPending||tareRequest.pending||saving||!!pendingEntry||!!pendingDispatch||$('receiptDialog').open;
+ const c=calibration,fresh=c&&now()-calAt<1200,state=c?.state??-1,busy=calBusyState(state),blocked=busyScale||busyRFID||calPending||tareRequest.pending||saving||!!pendingEntry||!!pendingDispatch||$('receiptDialog').open;
  let [title,instruction]=calibrationStep(fresh?state:-1).map(tr);
  if(mode==='demo'&&fresh&&state===6){title=tr('Đã lưu hệ số mô phỏng');instruction=tr('Lấy vật ra để thử lượt cân mới. Hệ số này chỉ phục vụ mô phỏng, không được ghi vào board.');}
  if(mode==='demo'&&fresh&&state===5)instruction=tr('Kiểm tra khối lượng chuẩn đã khai báo rồi lưu để hoàn tất lượt mô phỏng.');
@@ -260,7 +282,7 @@ function renderCalibration(){
  $('calBegin').hidden=busy;$('calBegin').disabled=!fresh||blocked||latestScale?.tare_done!==1;
  $('calConfirm').hidden=![1,3].includes(state);$('calConfirm').textContent=state===3?tr('Lấy mốc có tải'):tr('Lấy mốc không tải');$('calConfirm').disabled=!fresh||blocked;
  $('calSave').hidden=state!==5;$('calSave').disabled=!fresh||blocked;$('calSave').textContent=mode==='demo'?tr('Lưu hệ số mô phỏng'):tr('Lưu hệ số vào board');
- $('calCancel').disabled=!fresh||!busy||calPending;
+ $('calCancel').disabled=!fresh||(!busy&&state!==7)||calPending;
  $('calProgress').hidden=![2,4].includes(state);$('calProgress').value=c?.progress??0;
  $('quickCalStatus').textContent=!fresh?'':busy?tr('Đang thực hiện hiệu chuẩn.'):mode==='demo'?tr('Hệ số mô phỏng'):c.saved?tr('Đã lưu hệ số'):tr('Chưa hiệu chuẩn');
  $('calSavedBadge').hidden=!fresh;$('calSavedBadge').textContent=!fresh?tr('Chưa kết nối'):mode==='demo'?tr('Bộ nhớ mô phỏng'):c.saved?tr('Đã có hệ số lưu trên board'):tr('Đang dùng hệ số mặc định');
@@ -274,7 +296,7 @@ function renderCalibration(){
  if(busy||calPending){$('confirmEntry').disabled=true;$('confirmDispatch').disabled=true;}else if(!saving){$('confirmEntry').disabled=false;$('confirmDispatch').disabled=false;}
 }
 async function sendCalibration(op){
- if(calPending||!calibration||now()-calAt>1200)return;
+ if(busyRFID||busyScale||calPending||!calibration||now()-calAt>1200)return;
  if(op!==CAL.CANCEL&&(tareRequest.pending||pendingEntry||pendingDispatch||saving))return;
  calMessage='';calPending=true;render();
  try{

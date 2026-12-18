@@ -1,6 +1,6 @@
 NẠP FIRMWARE QUA USB-C — RFID SCALE STM32F103C8
 
-Bản app và hiệu chuẩn một nút TARE, ngày 10/12/2026.
+Bản hiệu chuẩn trên app. PB12 chỉ trừ bì. LED xanh báo đọc EPC.
 Bootloader hiện có: 0x08000000–0x08001FFF (8 KiB).
 Ứng dụng mới: 0x08002000–0x0800F7FF (tối đa 54 KiB).
 Hiệu chuẩn: hai trang cuối tại 0x0800F800 và 0x0800FC00 (tổng 2 KiB).

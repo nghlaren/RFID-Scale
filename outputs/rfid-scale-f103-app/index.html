@@ -42,6 +42,7 @@
       </article>
       <article class="tag-panel">
         <div class="panel-heading"><h2><svg class="icon tile mint" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rfid"/></svg>RFID</h2><span class="quiet-label">EPC</span></div>
+        <button class="rf-summary" id="radioSummary" data-go="device" type="button" title="Cài đặt RFID">Mặc định 15 dBm</button>
         <div id="epc" class="epc">Chờ đọc thẻ</div>
         <p id="tagInfo" class="tag-info">Đặt một vật có thẻ lên cân.</p>
         <div class="save-area"><div id="gate" class="gate" aria-live="polite">Kết nối USB-C để bắt đầu</div><button id="save" class="button save icon-plus" type="button" disabled>Lưu lượt cân</button></div>
@@ -86,17 +87,57 @@
         <h2><svg class="icon tile violet" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg>Đối chiếu</h2><div class="cal-reading"><strong id="calReading">…</strong><span>g</span></div>
         <p class="reading-caption" title="Bước hiển thị, chưa phải độ chính xác đã kiểm định">Độ chia 0,1 g</p>
         <details open><summary>Thông số cân</summary><dl><dt>ADC thô</dt><dd id="calRaw">…</dd><dt>Hệ số hiện tại</dt><dd id="calFactor">…</dd><dt>Hệ số mới</dt><dd id="calCandidate">…</dd><dt>Quả cân đã gửi</dt><dd id="calReference">…</dd></dl></details>
-        <details><summary>Thao tác bằng nút TARE</summary><ol class="instruction-list"><li>Giữ 3 giây rồi thả để vào hiệu chuẩn.</li><li>Nhấn ngắn chọn 500 / 1.000 / 2.000 / 5.000 / 10.000 g.</li><li>Giữ 2 giây rồi thả ở từng bước: không tải, có tải, lưu.</li><li>Giữ 6 giây rồi thả để hủy.</li></ol><p class="muted">Nút NRST chỉ reset. Không nhấn khi đang lưu hệ số. RFID vẫn đọc trong lúc hiệu chuẩn.</p></details>
+        <p class="muted">Hiệu chuẩn trên app. Nút TARE chỉ dùng để trừ bì.</p>
         <p class="muted">Sau khi lưu, kiểm tra lại bằng một khối lượng khác.</p>
       </section>
     </div>
   </div>
 
   <div class="page" data-view="device" hidden>
-    <div class="settings-grid">
-      <section class="settings-panel"><h2>Kết nối cân</h2><dl><dt>Cân</dt><dd><span id="scaleDot" class="connection-state">Chưa có dữ liệu</span><span id="scaleInfo" class="device-detail">Board STM32F103C8T6 / USB-C</span></dd><dt>RFID</dt><dd><span id="rfidDot" class="connection-state">Chưa kết nối</span><span id="rfidInfo" class="device-detail">Nation / NRN</span></dd></dl><label class="antenna" for="antenna">Anten sử dụng<select id="antenna"><option value="3">Anten 3</option><option value="4" selected>Anten 4</option><option value="3,4">Anten 3 + 4</option><option value="1">Anten 1</option><option value="2">Anten 2</option></select></label><button id="rfidConnect" type="button" hidden>Kết nối RFID</button><p class="muted">Chọn anten trước khi kết nối. Giữ nguyên công suất và vùng tần số của đầu đọc.</p><details><summary>Chuẩn bị trước khi cân</summary><ul class="instruction-list"><li>Đóng Nextwaves hoặc phần mềm đang giữ cổng COM.</li><li>Để mặt cân trống, đứng yên trước lượt đầu.</li><li>Chỉ một vật có thẻ trong vùng anten.</li></ul></details></section>
+    <div class="settings-grid device-grid">
+      <section class="settings-panel"><h2>Kết nối cân</h2><dl><dt>Cân</dt><dd><span id="scaleDot" class="connection-state">Chưa có dữ liệu</span><span id="scaleInfo" class="device-detail">Board STM32F103C8T6 / USB-C</span></dd><dt>RFID</dt><dd><span id="rfidDot" class="connection-state">Chưa kết nối</span><span id="rfidInfo" class="device-detail">Nation / NRN</span></dd></dl><button id="rfidConnect" type="button" hidden>Kết nối RFID</button><div class="rf-limit"><svg class="icon" aria-hidden="true"><use href="#i-rfid"/></svg><span>Công suất mặc định và tối đa 15 dBm mỗi anten.</span></div>
+        <div id="radioPanel">
+          <div class="rf-tabs" role="group" aria-label="Cài đặt RFID">
+            <button type="button" aria-pressed="true" aria-controls="rfAntenna">Anten</button>
+            <button type="button" aria-pressed="false" aria-controls="rfPower">Công suất</button>
+            <button type="button" aria-pressed="false" aria-controls="rfBaseband">Baseband</button>
+          </div>
+          <div id="rfAntenna" class="rf-page">
+            <fieldset id="antenna" class="rf-field">
+              <legend>Anten sử dụng</legend>
+              <div class="rf-ports"><button type="button" data-port="1" aria-label="Anten 1" aria-pressed="false">1</button><button type="button" data-port="2" aria-label="Anten 2" aria-pressed="false">2</button><button type="button" data-port="3" aria-label="Anten 3" aria-pressed="false">3</button><button type="button" data-port="4" aria-label="Anten 4" aria-pressed="true">4</button></div>
+            </fieldset>
+            <div class="rf-three">
+              <div class="rf-field"><label for="rfStay">Giữ</label><div class="rf-step"><button type="button" data-step="-1" aria-controls="rfStay">−</button><input type="number" inputmode="numeric" min="1" max="100" step="1" id="rfStay" value="1" required><button type="button" data-step="1" aria-controls="rfStay">+</button></div></div><div class="rf-field"><label for="rfInterval">Nghỉ</label><div class="rf-step"><button type="button" data-step="-1" aria-controls="rfInterval">−</button><input type="number" inputmode="numeric" min="0" max="100" step="1" id="rfInterval" value="1" required><button type="button" data-step="1" aria-controls="rfInterval">+</button></div></div><div class="rf-field"><label for="rfRepeat">Số vòng</label><div class="rf-step"><button type="button" data-step="-1" aria-controls="rfRepeat">−</button><input type="number" inputmode="numeric" min="1" max="100" step="1" id="rfRepeat" value="5" required><button type="button" data-step="1" aria-controls="rfRepeat">+</button></div></div>
+            </div>
+            <small>Thử lần lượt từng anten. Mỗi đơn vị giữ hoặc nghỉ là 100 ms.</small>
+            <div class="rf-actions">
+              <button type="button" class="button secondary" data-command="test">Thử chuyển nhanh</button>
+              <button type="button" class="button" data-command="applyPorts">Áp dụng anten</button>
+            </div>
+            <output id="rfResults" hidden></output>
+          </div>
+          <div id="rfPower" class="rf-page" hidden>
+            <div class="rf-field"><span>Công suất phát</span>
+              <div class="rf-presets"><button type="button" data-dbm="5"><span>Thấp</span><strong>5 dBm</strong></button><button type="button" data-dbm="15"><span>Mặc định</span><strong>15 dBm</strong></button></div>
+            </div>
+            <div class="rf-powers"><button type="button" id="rfDown" aria-label="Giảm cả bốn anten">−</button><label>ANT 1<input id="dbm1" type="number" inputmode="numeric" min="0" max="15" step="1" value="15" required></label><label>ANT 2<input id="dbm2" type="number" inputmode="numeric" min="0" max="15" step="1" value="15" required></label><label>ANT 3<input id="dbm3" type="number" inputmode="numeric" min="0" max="15" step="1" value="15" required></label><label>ANT 4<input id="dbm4" type="number" inputmode="numeric" min="0" max="15" step="1" value="15" required></label><button type="button" id="rfUp" aria-label="Tăng cả bốn anten">+</button></div>
+            <div class="rf-actions"><button type="button" class="button secondary" data-command="getPower">Đọc công suất</button><button type="button" class="button" data-command="setPower">Đặt công suất</button></div>
+            <label class="rf-toggle"><span>Đọc mức đang dùng khi kết nối</span><input type="checkbox" id="rfAuto" role="switch"></label>
+            <label class="rf-toggle"><span>Đồng bộ cả bốn anten</span><input type="checkbox" id="rfSync" role="switch"></label>
+          </div>
+          <div id="rfBaseband" class="rf-page" hidden>
+            <label class="rf-field"><span>Tốc độ Baseband</span><select id="rfSpeed"><option value="0">0 – Tari 25 µs, FM0, 40 kHz</option><option value="1">1 – Tari 25 µs, Miller4, 250 kHz</option><option value="2">2 – Tari 25 µs, Miller4, 300 kHz</option><option value="3" selected>3 – Tari 6.25 µs, FM0, 400 kHz</option><option value="4">4 – Tari 25 µs, Miller4, 320 kHz</option><option value="255">255 – Tự động</option></select></label>
+            <div class="rf-pair"><div class="rf-field"><label for="rfQ">Q (0–15)</label><div class="rf-step"><button type="button" data-step="-1" aria-controls="rfQ">−</button><input type="number" inputmode="numeric" min="0" max="15" step="1" id="rfQ" value="4" required><button type="button" data-step="1" aria-controls="rfQ">+</button></div></div><label class="rf-field"><span>Session</span><select id="rfSession"><option value="0" selected>Session 0</option><option value="1">Session 1</option><option value="2">Session 2</option><option value="3">Session 3</option></select></label></div>
+            <label class="rf-field"><span>Cờ đích</span><select id="rfFlag"><option value="0">0 – Chỉ A</option><option value="1">1 – Chỉ B</option><option value="2" selected>2 – Luân phiên A/B</option></select></label>
+            <div class="rf-actions"><button type="button" class="button secondary" data-command="getBaseband">Đọc Baseband</button><button type="button" class="button" data-command="setBaseband">Đặt Baseband</button></div>
+          </div>
+          <button id="rfCancel" type="button" class="button secondary" hidden>Dừng thử</button>
+          <div id="rfFeedback" role="status" aria-live="polite"></div>
+        </div>
+        <details><summary>Chuẩn bị trước khi cân</summary><ul class="instruction-list"><li>Đóng Nextwaves hoặc phần mềm đang giữ cổng COM.</li><li>Để mặt cân trống, đứng yên trước lượt đầu.</li><li>Chỉ một vật có thẻ trong vùng anten.</li></ul></details></section>
       <section class="settings-panel"><h2>Dữ liệu trên máy</h2><p>Lượt nhập và phiếu xuất chỉ lưu trong trình duyệt này. Sao lưu để chuyển máy hoặc giữ lại dữ liệu.</p><div class="action-row"><button id="backup" class="button secondary" type="button">Tải bản sao lưu</button><button id="restore" class="button secondary" type="button">Khôi phục JSON</button><input id="restoreFile" type="file" accept=".json,application/json" aria-label="Chọn bản sao lưu JSON" hidden></div><p id="backupInfo" class="muted">Nên sao lưu sau mỗi buổi thử nghiệm.</p><details><summary>Thử ứng dụng bằng mô phỏng</summary><p>Thử cân, RFID, nhập và xuất hàng bằng dữ liệu riêng.</p><button id="demoToggle" class="button secondary" type="button">Thử mô phỏng</button></details></section>
-      <section class="settings-panel wide diagnostics"><details><summary>Chẩn đoán & nhật ký</summary><div class="diagnostic-meta"><span id="sampleInfo">0 bản tin</span><span id="lastUpdate">Chưa nhận dữ liệu</span><time id="clock"></time></div><div class="history-head"><h2>Nhật ký kết nối</h2><button id="downloadLog" class="button secondary small" type="button">Tải nhật ký</button></div><pre id="log" tabindex="0">Sẵn sàng.</pre></details><details><summary>Cập nhật firmware qua USB-C</summary><p>Ngắt USB-C trong app, chạy <b>NAP_FIRMWARE.cmd</b> và chọn tệp .bin dành cho F103.</p><p class="muted">Bộ nạp kiểm tra ứng dụng tại 0x08002000 và đọc lại Flash để xác minh. Nếu nạp gián đoạn: giữ TARE, nhấn/thả RESET, rồi thả TARE để khôi phục.</p><p class="muted">Board STM32F103C8T6, HX711 và Nation UHF. Tải tối đa 10 kg. Cân và RFID đọc đồng thời.</p></details></section>
+      <section class="settings-panel diagnostics"><details><summary>Chẩn đoán & nhật ký</summary><div class="diagnostic-meta"><span id="sampleInfo">0 bản tin</span><span id="lastUpdate">Chưa nhận dữ liệu</span><time id="clock"></time></div><div class="history-head"><h2>Nhật ký kết nối</h2><button id="downloadLog" class="button secondary small" type="button">Tải nhật ký</button></div><pre id="log" tabindex="0">Sẵn sàng.</pre></details><details><summary>Cập nhật firmware qua USB-C</summary><p>Ngắt USB-C trong app, chạy <b>NAP_FIRMWARE.cmd</b> và chọn tệp .bin dành cho F103.</p><p class="muted">Bộ nạp kiểm tra ứng dụng tại 0x08002000 và đọc lại Flash để xác minh. Nếu nạp gián đoạn: giữ TARE, nhấn/thả RESET, rồi thả TARE để khôi phục.</p><p class="muted">Board STM32F103C8T6, HX711 và Nation UHF. Tải tối đa 10 kg. Cân và RFID đọc đồng thời.</p></details></section>
     </div>
   </div>
 

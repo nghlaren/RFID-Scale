@@ -143,3 +143,67 @@ dialog{position:fixed;inset:0;margin:auto;width:min(35rem,calc(100% - 1.75rem));
 @media screen and (min-width:651px){
   [data-theme=dark] .app-header[data-open=false] .nav-item.active{background:#574fe5;color:white}
 }
+
+/* Reader controls */
+.rf-summary{align-self:flex-start;color:var(--muted);background:transparent;border:0;padding:0;margin:.75rem 0 0;font-size:.8125rem;text-align:left}
+.rf-summary:hover{color:var(--blue);text-decoration:underline}
+.tag-panel .epc{margin-top:.625rem}
+.device-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.device-grid>.settings-panel:first-child{grid-row:span 2}
+.device-grid{grid-template-rows:auto 1fr}
+.rf-limit{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.8125rem;line-height:1.4}
+.rf-limit svg{width:1rem;color:var(--blue)}
+#radioPanel{margin-top:1rem;container-type:inline-size}
+.rf-page{display:grid;gap:.9375rem;min-width:0}
+.rf-tabs,.rf-ports,.rf-presets{display:flex;gap:.2rem;border-radius:.625rem;background:var(--paper);padding:.25rem}
+.rf-tabs{margin-bottom:1.125rem;border:1px solid var(--line)}
+.rf-tabs button,.rf-ports button,.rf-presets button{flex:1;min-width:0;min-height:2.25rem;color:var(--muted);border:1px solid transparent;background:transparent;font-size:.875rem;font-weight:550;border-radius:.4375rem;padding:.375rem .125rem}
+.rf-tabs button[aria-pressed=true],.rf-presets button[aria-pressed=true],.rf-ports button[aria-pressed=true]{color:var(--blue-deep);background:var(--surface);border-color:var(--line);box-shadow:0 1px 3px #13183314}
+.rf-ports button{font-size:1rem;font-variant-numeric:tabular-nums}
+.rf-ports button[aria-pressed=true]{box-shadow:none;background:var(--selection);border-color:var(--blue)}
+.rf-pair,.rf-three,.rf-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.rf-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rf-actions .button{justify-content:center;padding-inline:.4rem}
+.rf-field{display:grid;gap:.5rem;font-size:.8125rem;color:var(--muted);font-weight:500;min-width:0;align-content:start}
+fieldset.rf-field{margin:0;border:0;padding:0}
+.rf-field legend{padding:0;margin-bottom:.5rem}
+.rf-field select{width:100%;font-weight:450}
+.rf-step,.rf-powers{display:flex;align-items:center;gap:.375rem;min-width:0}
+.rf-step button,.rf-powers button{display:grid;place-items:center;font-size:1.125rem;line-height:1;width:2rem;height:2rem;flex-shrink:0;border-radius:50%;padding:0;border:none;background:var(--subtle);color:var(--ink)}
+#radioPanel button:not(.button):hover:enabled{color:var(--blue-deep);background:var(--selection)}
+.rf-step input,.rf-powers input{appearance:textfield;-moz-appearance:textfield;text-align:center;font-weight:550;font-variant-numeric:tabular-nums;border-color:var(--line);border-radius:.5rem;padding:.375rem 0;width:100%}
+#radioPanel input::-webkit-inner-spin-button,#radioPanel input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rf-powers label{min-width:0;text-align:center;color:var(--muted);font-size:.75rem;font-weight:500}
+.rf-powers input{margin-top:.3125rem}
+.rf-powers button{margin-top:1.45rem}
+.rf-page small,#rfFeedback,#rfResults{font-size:.8125rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.rf-page small{margin-top:-.375rem}
+.rf-presets strong{display:block;font-weight:500;font-size:.8125rem;margin-top:.25rem}
+.rf-toggle{display:flex;align-items:center;justify-content:space-between;font-size:.875rem;gap:.625rem}
+#radioPanel input[role=switch]{appearance:none;min-width:2.5rem;width:2.5rem;min-height:1.4rem;height:1.4rem;cursor:pointer;padding:2px;border:0;border-radius:1rem;background:var(--control-line);margin:0}
+#radioPanel input[role=switch]:checked{background:#5148ed}
+#radioPanel input[role=switch]::before{content:'';display:block;background:white;width:calc(1.4rem - 4px);height:100%;border-radius:50%}
+#radioPanel input[role=switch]:checked::before{transform:translateX(1.1rem)}
+#rfCancel{margin-top:.625rem;width:100%}
+#rfFeedback:not(:empty){margin-top:.75rem}
+#rfFeedback.rf-error{color:var(--error)}
+@container (max-width:420px){
+ .rf-three,.rf-pair,.rf-actions{gap:.5rem}
+ .rf-step,.rf-powers{gap:.1875rem}
+ .rf-step button,.rf-powers button{width:1.625rem;height:1.625rem}
+ .rf-actions .button,.rf-tabs button{font-size:.8125rem}
+}
+@container (max-width:305px){
+ .rf-three{grid-template-columns:1fr}
+ .rf-three .rf-field{display:flex;justify-content:space-between;align-items:center}
+ .rf-three .rf-step{width:60%}
+ .rf-tabs button,.rf-actions .button{font-size:.75rem}
+}
+@media(max-width:1000px){
+ .device-grid{grid-template-columns:1fr;grid-template-rows:auto}
+}
+@media(max-width:650px){
+ .device-grid>.settings-panel{padding:1rem}
+ .rf-page input,.rf-field select{font-size:1rem}
+ .rf-ports button,.rf-tabs button{min-height:2.5rem}
+}

@@ -5,6 +5,7 @@
  */
 #include "main.h"
 #include "nation_bridge.h"
+#include "tag_led.h"
 #include "usb_device.h"
 #include "app_protocol.h"
 
@@ -121,6 +122,7 @@ static void StartUART(void)
   huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
   huart2.Init.OverSampling = UART_OVERSAMPLING_16;
   if (HAL_UART_Init(&huart2) != HAL_OK) Error_Handler();
+  TagLed_Reset();
   rxWraps = rxConsumed = 0; rxError = 0;
   if (HAL_UART_Receive_DMA(&huart2, uartRx, RX_SIZE) != HAL_OK) Error_Handler();
   /* TC tracks complete ring wraps. Half-transfer callbacks are unnecessary. */
@@ -130,7 +132,9 @@ static void StartUART(void)
 }
 void Nation_Task(void)
 {
+  TagLed_Tick(HAL_GetTick());
   if (resetRequested) {
+    TagLed_Reset();
     /* USB reset has invalidated the previous transfer; discard it safely. */
     uint32_t key = __get_PRIMASK(); __disable_irq();
     if (uartStarted) { HAL_UART_Abort(&huart2); HAL_UART_DeInit(&huart2); }
@@ -167,6 +171,7 @@ void Nation_Task(void)
   uint32_t available = produced - rxConsumed;
   if (available > RX_SIZE) {
     nationOverruns++;
+    TagLed_Reset();
     rxConsumed = produced; /* Drop an invalid partial stream, don't fabricate frames. */
     return;
   }
@@ -175,6 +180,7 @@ void Nation_Task(void)
     uint32_t n = available < 64U ? available : 64U;
     if (n > RX_SIZE - pos) n = RX_SIZE - pos;
     if ((App_Active() ? App_Send(16, uartRx + pos, (uint16_t)n) : USB_SendBytes(uartRx + pos, (uint16_t)n))) {
+      TagLed_Receive(uartRx + pos, (uint16_t)n, HAL_GetTick());
       rxConsumed += n; nationRxBytes += n;
     }
   }

@@ -1,6 +1,8 @@
+import {POWER_LIMIT, defaultPower, validatePower, powerPayload, readPower,
+        basebandPayload, readBaseband, fastSwitch, timing} from './radio.js';
 /* NRN wire adapter based on the public Nextwaves NRN SDK v1.0.0 protocol.
- * Reference: github.com/Nextwaves-Industries/nextwaves-sdk/sdk/nation/webserial/src/index.ts
- * Read inventory only: no tag writes, RF power or frequency configuration.
+ * Reference: github.com/Nextwaves-Industries/nextwaves-sdk/tree/main/sdk/nation
+ * Inventory, reader power and baseband only. No tag writes or RF region changes.
  */
 export function crc16(bytes){let crc=0;for(const b of bytes){crc^=b<<8;for(let i=0;i<8;i++)crc=((crc<<1)^((crc&0x8000)?0x1021:0))&0xffff;}return crc;}
 export function frame(category,mid,data=[],notify=false){const b=[0,1,category|(notify?0x10:0),mid,data.length>>8,data.length&255,...data],crc=crc16(b);return Uint8Array.from([0x5a,...b,crc>>8,crc&255]);}
@@ -34,22 +36,153 @@ export class SerialLink{
  write(bytes){const task=this.queue.then(()=>{if(this.closing)throw Error('Đã đóng kết nối');return this.writer.write(bytes);});this.queue=task.catch(()=>{});return task;}
  async close(){this.closing=true;try{await this.reader?.cancel();await this.loop;}catch{}try{await this.queue;this.writer?.releaseLock();await this.port.close();}catch{}this.writer=null;}
 }
-export class NRNReader{
- constructor(port,onTag,onLog,onEnd){this.onTag=onTag;this.log=onLog;this.pending=null;this.running=false;
-  this.decoder=new NRNDecoder(f=>this.receive(f),m=>onLog(m));
-  this.link=new SerialLink(port,b=>this.decoder.push(b),e=>{this.running=false;this.reject(e);onEnd(e);});}
- reject(e){if(this.pending){clearTimeout(this.pending.timer);this.pending.reject(e);this.pending=null;}}
- receive(f){
-  if(this.pending&&!f.notify&&f.category===2&&f.mid===this.pending.mid){const p=this.pending;this.pending=null;clearTimeout(p.timer);if(f.data.length&&f.data[0]===0)p.resolve();else p.reject(Error('Reader trả lỗi '+(f.data[0]??'không có mã')));}
-  const tag=parseTag(f);if(tag&&this.running){
-   // A CRC-checked inventory notification also confirms a successful start.
-   if(this.pending?.mid===0x10){const p=this.pending;this.pending=null;clearTimeout(p.timer);p.resolve();}
-   this.onTag(tag);
-  }
-  if(f.notify&&f.category===2&&[1,0x21,0x31].includes(f.mid)){this.running=false;this.log('Reader kết thúc lượt đọc, mã '+(f.data[0]??'?'));}
+export class NRNReader {
+ constructor(port,onTag,onLog,onEnd) {
+  this.onTag=onTag;
+  this.log=onLog;
+  this.pending=null;
+  this.running=false;
+  this.ports=[];
+  this.power=null;
+  this.baseband=null;
+  this.decoder=new NRNDecoder(f=>this.receive(f),onLog);
+  this.link=new SerialLink(port,b=>this.decoder.push(b),e=>{
+    this.running=false;
+    this.reject(e);
+    onEnd(e);
+  });
  }
- async command(mid,data=[]){if(this.pending)throw Error('Reader đang xử lý lệnh');
-  return new Promise((resolve,reject)=>{this.pending={mid,resolve,reject,timer:setTimeout(()=>this.reject(Error('Reader không phản hồi NRN. Kiểm tra đúng COM, loại đầu đọc và đóng web Nextwaves.')),2500)};this.link.write(frame(2,mid,data)).catch(e=>this.reject(e));});}
- async connect(antennas){const mask=antennaMask(antennas);await this.link.open();try{await this.command(0xff);this.log('Bắt đầu quét anten '+(Array.isArray(antennas)?antennas.join(' + '):antennas)+' · mask 0x'+mask.toString(16).padStart(2,'0'));this.running=true;await this.command(0x10,[mask>>>24,(mask>>>16)&255,(mask>>>8)&255,mask&255,1]);}catch(e){this.running=false;await this.link.close();throw e;}}
- async close(){try{if(this.running)await this.command(0xff);}catch{}this.running=false;this.reject(Error('Đã đóng kết nối'));await this.link.close();}
+ reject(e) {
+  if (!this.pending) return;
+  clearTimeout(this.pending.timer);
+  this.pending.reject(e);
+  this.pending=null;
+ }
+ receive(f) {
+  if (f.category!==2) return;
+  if (!f.notify && this.pending?.mid===f.mid) {
+    const p=this.pending;
+    this.pending=null;
+    clearTimeout(p.timer);
+    if (p.mid===2 || p.mid===12) p.resolve(f.data);
+    else if (f.data.length===1 && f.data[0]===0) {
+      if (p.mid===0x10) this.running=true;
+      p.resolve();
+    } else p.reject(Error('Reader trả lỗi '+(f.data[0]??'không có mã')));
+    return;
+  }
+  const tag=parseTag(f);
+  if (tag && this.running && (!this.scanMask || (tag.antenna>=1 && tag.antenna<=4 &&
+      (this.scanMask & (1<<(tag.antenna-1))))))
+    (this.sink || this.onTag)(tag);
+  if (f.notify && [1,0x21,0x31].includes(f.mid)) {
+    if (this.running) this.log('Reader kết thúc lượt đọc, mã '+(f.data[0]??'?'));
+    this.running=false;
+  }
+ }
+ async command(mid,data=[]) {
+  if (this.pending) throw Error('Reader đang xử lý lệnh');
+  if (this.closed && mid!==0xff) throw Error('Đã đóng kết nối');
+  // Guard the actual writer too, including callers outside the settings panel.
+  if (mid===1 && (data.length!==10 || data[8]!==255 || data[9]!==0 ||
+      [0,2,4,6].some(i=>data[i]!==1+i/2 || !Number.isInteger(data[i+1]) ||
+                          data[i+1]<0 || data[i+1]>POWER_LIMIT)))
+    throw Error('Công suất mỗi anten phải từ 0 đến 15 dBm.');
+  if (mid===0x10) validatePower(this.power);
+  return new Promise((resolve,reject)=>{
+    const pending={mid,resolve,reject,timer:setTimeout(()=>{
+      if (this.pending===pending) this.reject(Error('Reader không phản hồi NRN. Kiểm tra đúng COM, loại đầu đọc và đóng web Nextwaves.'));
+    },2500)};
+    this.pending=pending;
+    this.link.write(frame(2,mid,data)).catch(e=>{if(this.pending===pending)this.reject(e);});
+  });
+ }
+ async stop() {
+  this.running=false;
+  this.sink=null;
+  await this.command(0xff);
+ }
+ async start(ports,sink=this.onTag) {
+  const mask=antennaMask(ports);
+  this.scanMask=mask;
+  this.sink=sink;
+  await this.command(0x10,[0,0,0,mask,1]);
+  if (!this.running) throw Error('Đầu đọc đã dừng quét.');
+ }
+ async verifyPower(desired=null,clamp=false) {
+  this.power=null;
+  const current=readPower(await this.command(0x02));
+  const target=desired || (clamp ? current.map(n=>Math.min(POWER_LIMIT,n)) : current);
+  if (target.some(n=>n>POWER_LIMIT)) throw Error('Công suất vượt 15 dBm. Đã dừng quét. Hãy đặt lại công suất.');
+  if (target.some((n,i)=>n!==current[i])) {
+    await this.command(0x01,powerPayload(target));
+    const confirmed=readPower(await this.command(0x02));
+    if (target.some((n,i)=>n!==confirmed[i])) throw Error('Công suất đọc lại không khớp. Đã dừng quét.');
+  }
+  this.power=validatePower(target);
+  return [...this.power];
+ }
+ async getBaseband(desired=null) {
+  this.baseband=null;
+  if (desired) await this.command(0x0b,basebandPayload(desired));
+  const confirmed=readBaseband(await this.command(0x0c));
+  if (desired && Object.keys(confirmed).some(k=>confirmed[k]!==desired[k]))
+    throw Error('Baseband đọc lại không khớp.');
+  this.baseband=confirmed;
+  return {...confirmed};
+ }
+ async connect(antennas,{power=defaultPower(),autoGet=false}={}) {
+  const ports=Array.isArray(antennas)?[...antennas]:[antennas];
+  antennaMask(ports);
+  validatePower(power);
+  this.closed=false;
+  await this.link.open();
+  this.opened=true;
+  try {
+    await this.stop();
+    await this.verifyPower(autoGet?null:power,true);
+    await this.getBaseband();
+    this.ports=ports;
+    await this.start(ports);
+  } catch(e) {
+    await this.close();
+    throw e;
+  }
+ }
+ async configure(action,options={}) {
+  if (this.busy || this.pending) throw Error('Reader đang xử lý lệnh');
+  if (this.closed) throw Error('Đã đóng kết nối');
+  const {ports,signal,progress}=options;
+  if (!['getPower','setPower','getBaseband','setBaseband','applyPorts','test'].includes(action))
+    throw Error('Thao tác không phù hợp với bước hiện tại.');
+  if (action==='setPower') validatePower(options.power);
+  if (action==='setBaseband') basebandPayload(options.baseband);
+  if (action==='applyPorts' || action==='test') antennaMask(ports);
+  if (action==='test') timing(options.timing);
+  this.busy=true;
+  try {
+    await this.stop();
+    await this.verifyPower(action==='setPower'?options.power:null);
+    if (action==='setBaseband' || action==='getBaseband')
+      await this.getBaseband(action==='setBaseband'?options.baseband:null);
+    const counts=action==='test' ? await fastSwitch(this,ports,options.timing,signal,progress) : null;
+    const next=action==='applyPorts' ? [...ports] : this.ports;
+    await this.start(next);
+    this.ports=next;
+    return counts;
+  } catch(error) {
+    this.running=false;
+    if (!this.closed) { try {await this.stop();} catch {} }
+    throw error;
+  } finally { this.busy=false; }
+ }
+ async close() {
+  if (this.closed) return;
+  this.closed=true;
+  this.reject(Error('Đã đóng kết nối'));
+  if (this.opened) { try {await this.stop();} catch {} }
+  this.opened=false;
+  this.power=null;
+  await this.link.close();
+ }
 }

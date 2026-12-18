@@ -1,0 +1,46 @@
+{
+  "firmware": "firmware\\build\\rfid-f103-app.bin",
+  "bytes": 39596,
+  "sha256": "6c422dd4e7b85a878a1383c8774a2ac513e7bfc7b885cd8c178c514195c2fb7e",
+  "flash_origin": "0x08002000",
+  "flash_limit_bytes": 55296,
+  "mcu": "STM32F103C8T6",
+  "protocol": 1,
+  "hardware_tested": true,
+  "calibration_pages": [
+    "0x0800F800",
+    "0x0800FC00"
+  ],
+  "buttons": "TARE only PB12; RESET NRST",
+  "display_step_g": 0.1,
+  "build": {
+    "text": 39244,
+    "data": 352,
+    "bss": 9888,
+    "flash_limit_bytes": 55296
+  },
+  "calibration": "USB app only",
+  "tag_led": "PB8 active low, CRC-verified EPC reports",
+  "hardware_test": {
+    "date": "2026-12-18",
+    "readback_bytes": 39596,
+    "port": "COM9",
+    "antennas": [
+      3,
+      4
+    ],
+    "verified_power_dbm": [
+      15,
+      15,
+      15,
+      15
+    ],
+    "baseband": [
+      3,
+      4,
+      0,
+      2
+    ],
+    "scope": "See HARDWARE_TEST.md for checks and outstanding physical tests."
+  }
+}

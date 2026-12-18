@@ -13,7 +13,7 @@ test('F103 one-port handshake, fragmented telemetry and nested NRN, tare and sto
  const push=bytes=>{for(let i=0;i<bytes.length;i+=7)controller.enqueue(bytes.slice(i,i+7));};
  const decoder=new NRNDecoder(f=>{
   writes.push(f);
-  if(f.mid===16){const mid=f.data[4];push(frame(15,16,[...frame(2,mid,[0])]));if(mid===16){const epc=Uint8Array.from(SAMPLE_EPC.match(/../g).map(v=>parseInt(v,16)));const nrn=frame(2,0,[0,epc.length,...epc,0x30,0,3],true);push(frame(15,16,[...nrn.slice(0,11)]));push(telemetry(sample(2)));push(frame(15,16,[...nrn.slice(11)]));}}
+  if(f.mid===16){const mid=f.data[4];push(frame(15,16,[...frame(2,mid,mid===2?[1,15,2,15,3,15,4,15]:mid===12?[3,4,0,2]:[0])]));if(mid===16){const epc=Uint8Array.from(SAMPLE_EPC.match(/../g).map(v=>parseInt(v,16)));const nrn=frame(2,0,[0,epc.length,...epc,0x30,0,3],true);push(frame(15,16,[...nrn.slice(0,11)]));push(telemetry(sample(2)));push(frame(15,16,[...nrn.slice(11)]));}}
   else if(f.mid===2)push(telemetry({...sample(3),tare_seq:1,tare_done:0,valid:0,weight_g:null,stable:0}));
  });
  const port={readable:new ReadableStream({start(c){controller=c;}}),writable:new WritableStream({write:b=>decoder.push(b)}),open:async o=>{options=o;push(telemetry(sample(1)));},setSignals:async s=>{signals=s;},close:async()=>{closed=true;}};

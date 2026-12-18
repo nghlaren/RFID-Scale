@@ -33,19 +33,17 @@ int main(void){
  puts("PASS: every torn-write byte boundary and corrupt newest slot retain older calibration");
  fresh();prepareReview();cut=8;assert(Cal_Action(CAL_SAVE,0)==CAL_FLASH_ERROR);assert(!Cal_HasSaved()&&Cal_Factor()==-243.08f);cut=-1;
  fresh();button(1,20);button(0,80);assert(tareCalls==0);button(1,600);assert(tareCalls==0);button(0,60);assert(tareCalls==1);
-#if BOARD_MODE_ENABLED
- button(3,2200);assert(Cal_State()==CAL_IDLE);button(0,60);assert(Cal_State()==CAL_ZERO_READY&&tareCalls==1);
- button(2,100);button(0,60);assert(Cal_ReferenceDG()==20000);button(1,100);button(0,60);assert(Cal_State()==CAL_ZERO_SAMPLE);feed(32,100000);assert(Cal_State()==CAL_LOAD_READY);button(2,2200);button(0,60);assert(Cal_State()==CAL_IDLE);
-#else
- button(1,3200);assert(Cal_State()==CAL_IDLE);button(0,60);assert(Cal_State()==CAL_ZERO_READY&&tareCalls==1);
- button(1,100);button(0,60);assert(Cal_ReferenceDG()==20000);button(1,2200);assert(Cal_State()==CAL_ZERO_READY);button(0,60);assert(Cal_State()==CAL_ZERO_SAMPLE);feed(32,100000);assert(Cal_State()==CAL_LOAD_READY);button(1,6200);button(0,60);assert(Cal_State()==CAL_IDLE&&tareCalls==1);
- fresh();button(1,3200);button(0,60);button(1,2200);button(0,60);feed(32,100000);assert(Cal_State()==CAL_LOAD_READY);
- button(1,2200);button(0,60);feed(32,-143080);assert(Cal_State()==CAL_REVIEW&&writes==0);
- button(1,2200);assert(writes==0);button(0,60);assert(Cal_State()==CAL_SAVED&&writes==1&&tareCalls==0);
+ button(1,3200);assert(tareCalls==1);button(0,60);assert(Cal_State()==CAL_IDLE&&tareCalls==2);
+ button(1,6200);button(0,60);assert(Cal_State()==CAL_IDLE&&tareCalls==3&&writes==0);
+ fresh();Cal_Action(CAL_BEGIN,10000);
+ button(1,100);button(0,60);button(1,3200);button(0,60);button(1,6200);button(0,60);
+ assert(Cal_State()==CAL_ZERO_READY&&Cal_ReferenceDG()==10000&&tareCalls==0);
+ button(1,3200);Cal_Action(CAL_CANCEL,0);button(0,60);assert(Cal_State()==CAL_IDLE&&tareCalls==0);
+ fresh();prepareReview();button(1,2200);button(0,60);button(1,6200);button(0,60);
+ assert(Cal_State()==CAL_REVIEW&&writes==0&&tareCalls==0);
+ assert(Cal_Action(CAL_SAVE,0)==CAL_OK&&writes==1);
  feed(32,-143080);assert(Cal_State()==CAL_IDLE&&fabsf(Scale_GetGram()-1000)<0.05f);
- feed(8,-143323);assert(Scale_IsLocked()&&Scale_GetGram()>1000.9f); /* 1 g remains visible below 5 g unlock threshold. */
- fresh();Cal_Action(CAL_BEGIN,10000);button(1,3200);Cal_Action(CAL_CANCEL,0);button(0,60);assert(Cal_State()==CAL_IDLE&&tareCalls==0);
-#endif
- puts("PASS: failed save, debounce, release-only tare, physical calibration entry, mass selection and hold-cancel");
+ feed(8,-143323);assert(Scale_IsLocked()&&Scale_GetGram()>1000.9f);
+ puts("PASS: release-only tare, long presses never calibrate or commit a pending factor");
  puts("ALL NATIVE CALIBRATION TESTS PASSED");return 0;
 }

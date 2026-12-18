@@ -1,7 +1,6 @@
 #include "ui.h"
 #include "scale.h"
 #include "calibration.h"
-#include "board_buttons.h"
 #include "ssd1306.h"
 #include <stdio.h>
 #include <math.h>
@@ -48,25 +47,20 @@ void UI_Draw(void)
     SSD1306_DrawString(0,0,buf,&Font_7x11);
     const char *line="",*action="";
     switch(calState){
-      case CAL_ZERO_READY:line="De can trong";action="TARE: lay ZERO";break;
+      case CAL_ZERO_READY:line="De can trong";action="App: lay ZERO";break;
       case CAL_ZERO_SAMPLE:line="Dang lay ZERO";action="Giu can dung yen";break;
-      case CAL_LOAD_READY:line="Dat qua can chuan";action="TARE: lay tai";break;
+      case CAL_LOAD_READY:line="Dat qua can chuan";action="App: lay tai";break;
       case CAL_LOAD_SAMPLE:line="Dang lay tai";action="Giu can dung yen";break;
-      case CAL_REVIEW:line="Kiem tra he so";action="TARE:luu MODE:huy";break;
+      case CAL_REVIEW:line="Kiem tra he so";action="App: luu / huy";break;
       case CAL_SAVED:line="Da luu he so";action="Lay qua can ra";break;
-      default:line="Cal chua hoan tat";action="Giu TARE 3s: lai";break;
+      default:line="Cal chua hoan tat";action="Thu lai tren app";break;
     }
-#if !BOARD_MODE_ENABLED
-    if(calState==CAL_ZERO_READY)action="Giu TARE 2s: ZERO";
-    if(calState==CAL_LOAD_READY)action="Giu2s: lay tai";
-    if(calState==CAL_REVIEW)action="Giu2s:luu 6s:huy";
-#endif
     SSD1306_DrawString(0,16,line,&Font_7x11);
     if(calState==CAL_REVIEW){
       long v=lroundf(Cal_Candidate()*1000);unsigned long a=v<0?(unsigned long)-v:(unsigned long)v;
       snprintf(buf,sizeof(buf),"%s%lu.%03lu c/g",v<0?"-":"",a/1000,a%1000);
     }else if(calState==CAL_ERROR)snprintf(buf,sizeof(buf),"Loi: %u",Cal_Error());
-    else if(calState==CAL_ZERO_READY)snprintf(buf,sizeof(buf),"Nhan TARE: doi tai");
+    else if(calState==CAL_ZERO_READY)snprintf(buf,sizeof(buf),"Cho xac nhan");
     else snprintf(buf,sizeof(buf),"Mau: %lu/32",(unsigned long)Cal_Progress());
     SSD1306_DrawString(0,32,buf,&Font_7x11);
     SSD1306_DrawString(0,51,action,&Font_7x11);

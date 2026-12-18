@@ -17,12 +17,12 @@ export class F103Device {
   this.reader.link={open:async()=>{},write:b=>this.link.write(frame(15,16,[...b])),close:async()=>{}};
  }
  get running(){return this.reader.running;}
- async open(antennas=[4]){
+ async open(antennas=[4],settings){
   await this.link.open(115201);await this.port.setSignals({dataTerminalReady:true});
   const deadline=Date.now()+3500;
   while(!this.ready&&Date.now()<deadline)await new Promise(r=>setTimeout(r,50));
   if(!this.ready)throw Error('Firmware hiện tại chưa hỗ trợ cân và RFID đồng thời. Nạp bản firmware đi kèm bằng USB-C rồi kết nối lại');
-  await this.reader.connect(antennas);
+  await this.reader.connect(antennas,settings);
  }
  async write(){if(!this.ready)throw Error('Thiết bị chưa sẵn sàng');await this.link.write(frame(15,2));}
  rejectCalibration(e){if(this.calPending){clearTimeout(this.calPending.timer);this.calPending.reject(e);this.calPending=null;}}

@@ -64,16 +64,24 @@ States: 0 IDLE, 1 ZERO_READY, 2 ZERO_SAMPLE, 3 LOAD_READY, 4 LOAD_SAMPLE,
 Errors/results: 0 OK, 1 BAD_STATE, 2 BAD_MASS, 3 BUSY, 4 UNSTABLE (reserved),
 5 FLASH_ERROR, 6 TIMEOUT, 7 BAD_SPAN, 8 ADC_ERROR.
 
-App commands and PB12 share the same state machine. Current wiring keeps the
-other switch on NRST; `BOARD_MODE_ENABLED=0`, PB14 is not initialized.
-Normal hold 3 s enters; short press in ZERO_READY cycles standard masses;
-hold 2–under 6 s confirms/saves; hold at least 6 s during calibration cancels.
-Actions happen after release. If state changes remotely or times out during a
-hold, release does not trigger an action in the new state.
+Only USB commands change calibration steps or save the factor. PB12 is a
+release-only tare input. Discard presses overlapping calibration. NRST
+remains reset and bootloader recovery is unchanged.
 
-## Persistence and memory map
+## Reader settings and tag indication
 
-Bootloader: 0x08000000–0x08001FFF. App: 0x08002000–0x0800F7FF (54 KiB).
+The web client uses category 2 commands inside MID 16. STOP (FF) precedes
+reconfiguration. GET power (02) returns four port/value pairs, GET baseband
+(0C) returns speed, Q, session and target. SET power (01) uses four port/value
+pairs plus FF 00 for volatile settings. SET baseband (0B) uses parameter IDs
+01 through 04. The app verifies values before restarting inventory (10).
+The 15 dBm cap applies to the scale app. The raw 115200 USB bridge remains
+transparent for external software.
+
+D2 on PB8 is active low. Only valid CRC-checked NRN category 2 notifications
+with MID 00 and a valid EPC length and antenna trigger a pulse. The UART
+monitor observes data without changing the stream in either USB mode.
+
 Calibration pages: 0x0800F800 and 0x0800FC00, 1 KiB each. A 36-byte record holds
 magic/version/sequence, factor/reference/zero/span, CRC32 and final commit marker.
 Write the alternate page; retain the old page; verify before applying.

@@ -123,8 +123,6 @@ int main(void)
       Scale_AddRaw(raw);               // loc, xet on dinh, chot
       g_raw  = raw;
       g_gram = Scale_GetGram();
-      /* Bring-up indication: D2 toggles when an HX711 sample is read. */
-      HAL_GPIO_TogglePin(TAG_LED_N_GPIO_Port, TAG_LED_N_Pin);
     }
 
     if (HAL_GetTick() - tDisp >= 200) {  // cap nhat man hinh 5 lan/giay

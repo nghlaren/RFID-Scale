@@ -1,4 +1,4 @@
-# Hiệu chuẩn cân F103 — bản một nút TARE
+# Hiệu chuẩn cân F103 — qua app
 
 ## Phần cứng và hiển thị
 
@@ -18,7 +18,7 @@
    giá trị của quả cân chuẩn, không phải số đang hiển thị trên cân cần hiệu chỉnh.
 4. Cố định dây để dây không kéo bàn cân; đặt tải ở giữa, không chạm tay khi lấy mẫu.
 
-## Cách 1: thực hiện trên app
+## Thực hiện trên app
 
 1. Kết nối USB-C và vào **Hiệu chuẩn cân**. Chờ cân lấy zero xong.
 2. Nhập khối lượng chuẩn theo gram, tối đa một chữ số thập phân. Bấm **Bắt đầu hiệu chuẩn**.
@@ -28,29 +28,14 @@
    App chỉ báo lưu thành công sau khi nhận xác nhận từ board; không tự gửi lại lệnh khi timeout.
 6. Lấy quả cân ra, kiểm tra số zero rồi thử lại tải chuẩn và một khối lượng khác.
 
-**Hủy hiệu chuẩn** trước khi lưu sẽ giữ nguyên hệ số đang dùng. Nếu bắt đầu
-bằng nút vật lý, có thể tiếp tục/hủy bằng app vì cả hai dùng chung trạng thái.
+**Hủy hiệu chuẩn** trước khi lưu sẽ giữ nguyên hệ số đang dùng. Trong lúc hiệu chuẩn, thả tay khỏi nút TARE để tránh ảnh hưởng mẫu đo.
 Trong chế độ mô phỏng, thao tác chỉ diễn tập quy trình, không ghi hệ số vào board.
 
-## Cách 2: chỉ dùng nút TARE PB12
+## Nút trừ bì
 
-Các thao tác được thực hiện **khi thả nút**, sau chống dội 40 ms. Không vừa giữ
-nút vừa đặt tải; firmware loại mẫu có lực nhấn nút ra khỏi cửa sổ hiệu chuẩn.
-
-| Trạng thái | Thao tác TARE | Kết quả |
-| --- | --- | --- |
-| Cân bình thường | Nhấn ngắn rồi thả | Trừ bì; đợi cân ổn định để lấy zero |
-| Cân bình thường | Giữ 3 giây rồi thả | Vào hiệu chuẩn, OLED hiện CAL và tải chuẩn |
-| Chờ mốc không tải | Nhấn ngắn rồi thả | Chọn lần lượt 500 / 1.000 / 2.000 / 5.000 / 10.000 g |
-| Chờ mốc không tải | Để cân trống, giữ khoảng 2 giây rồi thả | Bắt đầu lấy mốc không tải |
-| Chờ mốc có tải | Đặt quả cân, giữ khoảng 2 giây rồi thả | Bắt đầu lấy mốc có tải |
-| Kiểm tra hệ số | Giữ khoảng 2 giây rồi thả | Lưu hệ số vào Flash |
-| Đang hiệu chuẩn | Giữ 6 giây rồi thả | Hủy, giữ hệ số cũ |
-
-Ở bước xác nhận/lưu, giữ từ 2 đến dưới 6 giây. Giữ từ 6 giây là hủy.
-Trong lúc tự thu mẫu, thả tay và chờ OLED chuyển bước. Sau khi lưu, OLED báo
-**Da luu he so** trong khoảng 3 giây rồi về màn hình cân. Nếu báo lỗi, giữ TARE
-3 giây rồi thả để bắt đầu lại, hoặc xử lý qua app. Không cần bấm RESET để calib.
+PB12 chỉ yêu cầu trừ bì sau khi thả nút, chống dội 40 ms. Nhấn lâu không đổi chế độ.
+Trong lúc hiệu chuẩn, nút không xác nhận, không hủy và không ghi hệ số.
+Lực nhấn làm bộ lấy mẫu bắt đầu lại. Tổ hợp giữ TARE khi reset để phục hồi USB vẫn do bootloader xử lý.
 
 ## Hệ số, trừ bì và bộ nhớ
 
@@ -77,9 +62,9 @@ cũ dùng cả 56 KiB có thể xóa hệ số; khi đó cần hiệu chuẩn l�
 
 ## Kiểm tra trên board trước khi dùng cho đồ án
 
-Chưa có phép đo độ chính xác sau hiệu chuẩn bằng tải chuẩn. Các bước cần kiểm tra:
+Chưa có phép đo thực tế của bản firmware này. Sau khi nạp:
 
-1. Chạy đủ quy trình bằng app và bằng nút TARE; kiểm tra cả hủy trước khi lưu.
+1. Kiểm tra hiệu chuẩn trên app, thử hủy trước khi lưu. Kiểm tra giữ TARE không chuyển bước.
 2. Đo tải chuẩn ít nhất 5 lần đặt/lấy; ghi từng kết quả, zero và thời gian ổn định.
 3. Kiểm tra ở ít nhất một tải khác với tải dùng calib và các vị trí đặt tải.
 4. Tắt nguồn, lấy vật ra, bật lại; kiểm tra app báo có hệ số đã lưu và đo lại.
@@ -88,6 +73,6 @@ Chưa có phép đo độ chính xác sau hiệu chuẩn bằng tải chuẩn. C
    nhưng app khóa chốt cân/nhập/xuất để không lưu số đo đang hiệu chỉnh.
 7. Kiểm tra nạp USB-C lần tiếp theo giữ factor. Giữ bản BIN gốc để phục hồi.
 
-Để chuyển về bước hiển thị 5 g ở giai đoạn vận hành, tắt
+Khi bạn yêu cầu chuyển về bước 5 g ở giai đoạn cuối, có thể tắt
 `SCALE_FINE_DISPLAY` trong `firmware/Core/Inc/scale.h` và đổi định dạng cân ở app,
-rồi build lại. Phiên bản hiện tại vẫn giữ 0,1 g.
+rồi build lại. Phiên bản đang giao vẫn giữ 0,1 g.

@@ -70,16 +70,10 @@ static void buttonTask(void)
   if(!initialized){
     __HAL_RCC_GPIOB_CLK_ENABLE();
     GPIO_InitTypeDef g={0};g.Pin=BOARD_TARE_PIN;
-#if BOARD_MODE_ENABLED
-    g.Pin|=BOARD_MODE_PIN;
-#endif
     g.Mode=GPIO_MODE_INPUT;g.Pull=GPIO_PULLUP;
     HAL_GPIO_Init(GPIOB,&g);initialized=1;
   }
   uint8_t pressed=HAL_GPIO_ReadPin(GPIOB,BOARD_TARE_PIN)==GPIO_PIN_RESET;
-#if BOARD_MODE_ENABLED
-  if(HAL_GPIO_ReadPin(GPIOB,BOARD_MODE_PIN)==GPIO_PIN_RESET)pressed|=2;
-#endif
   ScaleButtons_Update(pressed,HAL_GetTick());
   static uint32_t releasedAt;
   if(pressed)releasedAt=HAL_GetTick();
@@ -129,6 +123,6 @@ void App_Publish(int32_t raw,float grams,uint8_t stable,uint8_t taring)
     weight,(long)raw,valid?stable:0,valid,!taring,(sampleCount&&tick-sampleAt<=500)?0:-1,(unsigned long)sampleCount,(unsigned long)tick,(unsigned long)tareSequence,Cal_State(),(unsigned long)Cal_Revision());
   if(n>0 && (unsigned)n<sizeof(json)){memcpy(pendingTelemetry,json,n);telemetrySize=(uint16_t)n;}
   n=snprintf(pendingCalibration,sizeof(pendingCalibration),"{\"state\":%u,\"error\":%u,\"saved\":%u,\"reference_dg\":%lu,\"factor_milli\":%ld,\"candidate_milli\":%ld,\"progress\":%lu,\"revision\":%lu,\"request\":%lu,\"result\":%u,\"buttons\":%u}",
-    Cal_State(),Cal_Error(),Cal_HasSaved(),(unsigned long)Cal_ReferenceDG(),(long)lroundf(Cal_Factor()*1000),(long)lroundf(Cal_Candidate()*1000),(unsigned long)Cal_Progress(),(unsigned long)Cal_Revision(),(unsigned long)calRequest,calResult,BOARD_MODE_ENABLED);
+    Cal_State(),Cal_Error(),Cal_HasSaved(),(unsigned long)Cal_ReferenceDG(),(long)lroundf(Cal_Factor()*1000),(long)lroundf(Cal_Candidate()*1000),(unsigned long)Cal_Progress(),(unsigned long)Cal_Revision(),(unsigned long)calRequest,calResult,0U);
   if(n>0 && (unsigned)n<sizeof(pendingCalibration))calibrationSize=(uint16_t)n;
 }
