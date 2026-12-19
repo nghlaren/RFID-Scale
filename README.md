@@ -1,5 +1,7 @@
 # RFID Scale
 
+[Firmware thử nghiệm E4 cho STM32F103](firmware/releases/2026-12-20/E4/) · OLED 0,1 g, K cố định, giới hạn thử 8,6 kg. Bản này được lưu riêng với firmware mặc định của app.
+
 Tôi thiết kế cân điện tử kết hợp đọc tag UHF RFID, dùng **STM32F103C8T6**, ADC **HX711**, module **Nation N704**, OLED và cổng **USB-C**. Mục tiêu thiết kế là tải tối đa **10 kg**, bước hiển thị vận hành **5 g**. 
 
 ## Quá trình phát triển

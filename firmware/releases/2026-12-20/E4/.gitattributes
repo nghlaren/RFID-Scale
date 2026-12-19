@@ -1,0 +1,3 @@
+firmware/build/*.bin -text
+firmware/Core/** -text
+firmware/Drivers/** -text

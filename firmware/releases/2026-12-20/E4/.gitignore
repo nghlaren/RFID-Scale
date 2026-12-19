@@ -1,0 +1,6 @@
+firmware/build/*
+!firmware/build/rfid-f103-app.bin
+!firmware/build/manifest.json
+firmware/USB_Update/deps/
+tests/*.dll
+tests/*.exe

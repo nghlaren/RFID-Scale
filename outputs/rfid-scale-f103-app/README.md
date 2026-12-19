@@ -1,5 +1,7 @@
 # App trạm cân STM32F103
 
+[Firmware thử nghiệm E4 cho STM32F103](../../firmware/releases/2026-12-20/E4/) · OLED 0,1 g, K cố định, giới hạn thử 8,6 kg. Bản này được lưu riêng với firmware mặc định của app.
+
 Ứng dụng chạy cục bộ bằng Chrome, dùng một kết nối USB-C cho cân và RFID. Ưu tiên điều khiển/hiệu chuẩn cân; quản lý kho minh họa ứng dụng theo EPC.
 
 ## Chạy app

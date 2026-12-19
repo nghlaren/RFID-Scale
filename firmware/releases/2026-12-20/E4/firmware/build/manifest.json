@@ -1,0 +1,47 @@
+{
+  "flash_origin": "0x08002000",
+  "flash_limit_bytes": 55296,
+  "mcu": "STM32F103C8T6",
+  "protocol": 1,
+  "calibration_pages": [
+    "0x0800F800",
+    "0x0800FC00"
+  ],
+  "buttons": "TARE only PB12; RESET NRST",
+  "display_step_g": 0.1,
+  "calibration": "Fixed K -241.400 count/g, no calibration flash writes, median 25 zero",
+  "tag_led": "PB8 active low, CRC-verified EPC reports",
+  "diagnostics": [
+    "pp_dg",
+    "lock_ds",
+    "fs_hz",
+    "MID 04 GD3-00 v1",
+    "GD3-01 V1 shadow filter (mask 16)",
+    "GD3 ALL V0-V5 (mask 32, 96 bytes)"
+  ],
+  "oled_layout": "128x64 status, large mass, pp/t/f",
+  "trace_version": 1,
+  "candidate": "E4 bounded down correction",
+  "live": "OLED E4 0.1 g, MID 01 e3=4 live 0.1 g, tg locked mg, tm locked ADC ms when valid and stable, 8600 g trial limit",
+  "variant": "E4 calibration display",
+  "parameters": {
+    "factor_count_per_g": -241.4,
+    "window_ms": 600,
+    "down_rate": 0.00125,
+    "down_cap_g": 2.4,
+    "change_g": 50,
+    "quiet_pp_g": 2.5,
+    "settle_ms": 3000,
+    "trial_limit_g": 8600
+  },
+  "firmware": "firmware\\build\\rfid-f103-app.bin",
+  "bytes": 43624,
+  "sha256": "028252ff1f87b5d1910110a4bf250440d92b56c4efdac01ec96f395359846a3c",
+  "build": {
+    "text": 43272,
+    "data": 352,
+    "bss": 12184,
+    "flash_limit_bytes": 55296
+  },
+  "hardware_tested": false
+}
