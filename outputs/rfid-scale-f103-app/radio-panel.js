@@ -56,7 +56,9 @@ function demoRadio(ports,onTag) {
   return reader;
 }
 
-export function radioControls({blocked,onBusy,onTag,log}) {
+export function radioControls({blocked,onBusy,onTag,log,onSwitch=()=>{}}) {
+  let enabled=saved('rfid-enabled','true')!=='false';
+  const options=()=>({enabled,power:validatePower(powers()),autoGet:$('rfAuto').checked});
   let reader=null, demo=false, busy=false, aborter=null, message='', error=false;
   let progress=null, results=null, draft=null;
   const tabs=all('.rf-tabs button'), commands=all('[data-command]');
@@ -71,7 +73,10 @@ export function radioControls({blocked,onBusy,onTag,log}) {
   const key=()=>[blocked(),busy,reader?.running,progress?.port,progress?.pass].join(':');
   function refresh() {
     stateKey=key();
-    const lock=busy||blocked();
+    const lock=busy||blocked()||!enabled;
+    $('rfToggle').disabled=busy||blocked();
+    put('rfToggle',tr(enabled?'Tắt anten':'Bật anten'));
+    put('rfHint',tr(enabled?'Tắt tất cả anten để chỉ cân qua USB.':reader?'Chỉ cân qua USB. Đã giữ lựa chọn cổng.':'Sẽ tắt anten khi kết nối USB.'));
     for(const c of controls) c.disabled=lock;
     for(const c of commands) c.disabled=lock||(!reader&&c.dataset.command!=='applyPorts');
     for(const b of steps) {
@@ -85,12 +90,12 @@ export function radioControls({blocked,onBusy,onTag,log}) {
     $('rfDown').disabled=lock||values.every(v=>v<=0);
     $('rfCancel').hidden=!aborter;
     $('rfCancel').disabled=!!aborter?.signal.aborted;
-    const text=busy?tr('Đang cấu hình RFID…'):reader?describe(reader):tr('Mặc định 15 dBm');
+    const text=busy?tr('Đang cấu hình RFID…'):!enabled?tr(reader?'Anten đã tắt':'Chỉ cân qua USB'):reader?describe(reader):tr('Mặc định 15 dBm');
     put('radioSummary',text);
-    put('rfidInfo',reader||busy?text:'Nation / NRN');
+    put('rfidInfo',reader||busy||!enabled?text:'Nation / NRN');
     let feedback=tr(message);
     if(progress) feedback=tr('Vòng ')+progress.pass+'/'+progress.repeat+' · '+tr('Anten ')+progress.port;
-    if (!feedback && !reader) feedback=tr('Kết nối cân để đọc hoặc ghi thông số.');
+    if (!feedback && !reader && enabled) feedback=tr('Kết nối cân để đọc hoặc ghi thông số.');
     put('rfFeedback',feedback);
     $('rfFeedback').classList.toggle('rf-error',error);
     const result=progress || results;
@@ -106,7 +111,7 @@ export function radioControls({blocked,onBusy,onTag,log}) {
     refresh();
   }
   for(const tab of tabs) tab.onclick=()=>switchPage(tab);
-  $('radioSummary').addEventListener('click',()=>switchPage(tabs[1]));
+  $('radioSummary').addEventListener('click',()=>switchPage(tabs[0]));
   for(const b of portsButtons) b.onclick=()=>{
     const active=b.getAttribute('aria-pressed')==='true';
     if (active && selectedPorts().length===1) return display('Cần chọn ít nhất một anten.',true);
@@ -151,8 +156,39 @@ export function radioControls({blocked,onBusy,onTag,log}) {
   };
   $('rfCancel').onclick=()=>{aborter?.abort();refresh();};
   for(const b of commands) b.onclick=()=>run(b.dataset.command);
+  $('rfToggle').onclick=async()=>{
+    if (busy||blocked()) return;
+    const target=reader, next=!enabled, ports=selectedPorts();
+    try {
+      busy=true;results=null;onBusy(true);display('');
+      if(demo) {
+        target.running=next;
+        target.ports=ports;
+      } else if(target) {
+        await target.setEnabled(next,ports,next?options():undefined);
+        if(target!==reader)return;
+        if(next){updatePower(target.power);updateBaseband(target.baseband);}
+      }
+      enabled=next;
+      if(!demo){
+        remember('rfid-enabled',String(enabled));
+        remember(antennaKey,ports.join(','));
+      }
+      message=target?(next?'Đang quét thẻ':'Anten đã tắt'):'Đã lưu lựa chọn anten.';
+      log(message);
+      onSwitch(message);
+    } catch(e) {
+      if(target===reader){
+        if(target?.rfOff===true)enabled=false;
+        else if(target&&!target.running)enabled=true;
+        error=true;message=e.message;log(message);
+      }
+    } finally {
+      if(target===reader){busy=false;onBusy(false);refresh();}
+    }
+  };
   async function run(action) {
-    if(busy || blocked()) return;
+    if(!enabled || busy || blocked()) return;
     const ports=selectedPorts();
     if(!reader) {
       if(action==='applyPorts') {
@@ -201,13 +237,15 @@ export function radioControls({blocked,onBusy,onTag,log}) {
     }
   }
   return {
-    options:()=>({power:validatePower(powers()),autoGet:$('rfAuto').checked}),
+    options:()=>enabled?options():{enabled:false},
+    enabled:()=>enabled,
     ports:selectedPorts,
     attach(next) {
       reader=next;
-      updatePower(next.power);
-      updateBaseband(next.baseband);
-      setPorts(next.ports);
+      if(!demo)enabled=!next.rfOff;
+      if(next.power)updatePower(next.power);
+      if(next.baseband)updateBaseband(next.baseband);
+      if(next.ports.length)setPorts(next.ports);
       display('');
     },
     detach() {
@@ -220,6 +258,7 @@ export function radioControls({blocked,onBusy,onTag,log}) {
         $('rfSync').checked=draft.sync;
         demo=false;
       }
+      enabled=saved('rfid-enabled','true')!=='false';
       setPorts(readPorts());
       updateBaseband(DEFAULT_BASEBAND);
       display('');
@@ -227,14 +266,16 @@ export function radioControls({blocked,onBusy,onTag,log}) {
     simulate() {
       draft={power:powers(),autoGet:$('rfAuto').checked,sync:$('rfSync').checked};
       demo=true;
-      this.attach(demoRadio(selectedPorts(),onTag));
+      const mock=demoRadio(selectedPorts(),onTag);
+      mock.running=enabled;
+      this.attach(mock);
     },
     demoTick(tags) {
       if(!demo || !reader?.running) return;
       const antenna=progress?.port??reader.ports[0];
       for (const epc of tags) (reader.sink || onTag)({epc,antenna});
     },
-    online:()=>!!reader?.running&&!busy,
+    online:()=>enabled&&!!reader?.running&&!busy,
     sync(){if(stateKey!==key() || progress) refresh();},
     refresh
   };

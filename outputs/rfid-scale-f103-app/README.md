@@ -4,11 +4,17 @@
 
 Ứng dụng chạy cục bộ bằng Chrome, dùng một kết nối USB-C cho cân và RFID. Ưu tiên điều khiển/hiệu chuẩn cân; quản lý kho minh họa ứng dụng theo EPC.
 
+## Tắt anten và kiểm thử
+
+- Dùng [firmware hỗ trợ N704](../../firmware/releases/2026-12-20/N704-OLED/) để điều khiển đầu đọc. Mở **Cài đặt → Đầu đọc N704 → Tắt anten** để cân qua USB. Có thể chọn trước khi kết nối. Khi đã kết nối, app đợi F103 xác nhận. **Bật anten** khôi phục quét trên các cổng đã chọn. Trình duyệt lưu lựa chọn cho lần sau.
+- Mục **Kiểm thử** hiển thị 10 bài có dữ liệu lịch sử. Chuyển **VI / EN** để đổi ngôn ngữ hướng dẫn, trạng thái và kết quả ngay trong phiên. Dữ liệu đã lưu và tệp Excel giữ nguyên. Dùng **Tập bằng mô phỏng** để xem quy trình mà không cần cân.
+- Bản N704-OLED dùng K cố định và giữ chế độ hiển thị thử tạ R2, bước 5 g. Dùng số đo USB để đánh giá sai số. QT-01 cần ghi K nên chỉ chạy mô phỏng trên bản này. Hộp chọn tệp nạp mở thư mục N704-OLED nếu có trong repo.
+
 ## Chạy app
 
 Cài Node.js 20 trở lên, nhấp `START_APP.cmd` hoặc chạy `node server.mjs` trong thư mục này. Mở http://127.0.0.1:8766. Trong **Cài đặt → Anten**, chọn các cổng đã gắn anten rồi nhấn **Kết nối**. Mặc định là cổng 4. Bản thử dùng cổng 3 và 4. Để cân trống ít nhất một giây rồi đặt một vật có thẻ.
 
-Cân và OLED giữ bước hiển thị 0,1 g để hiệu chỉnh. Tải thiết kế tối đa 10 kg; chưa kiểm chứng độ chính xác toàn dải. [Hiệu chuẩn](CALIBRATION.md) chỉ thực hiện trên app. Nhấn hoặc giữ PB12 rồi thả để trừ bì. NRST chỉ reset.
+Với firmware hiệu chuẩn cũ, cân và OLED giữ bước hiển thị 0,1 g để hiệu chỉnh. Tải thiết kế tối đa 10 kg; chưa kiểm chứng độ chính xác toàn dải. [Hiệu chuẩn](CALIBRATION.md) chỉ thực hiện trên app. Nhấn hoặc giữ PB12 rồi thả để trừ bì. NRST chỉ reset.
 
 ## Cập nhật ngày 18/12/2026
 

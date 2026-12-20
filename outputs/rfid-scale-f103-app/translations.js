@@ -1,5 +1,16 @@
 // Vietnamese UI copy is the source. Never pass user fields through this catalog.
 export default {
+  "Đầu đọc N704": "N704 reader",
+  "Đã kết nối USB-C. Làm theo hướng dẫn kiểm thử bên dưới.": "USB-C connected. Follow the test instructions below.",
+  "Tắt tất cả anten để chỉ cân qua USB.": "Switch off all antennas to weigh over USB only.",
+  "Tắt anten": "Turn antennas off",
+  "Bật anten": "Turn antennas on",
+  "Chỉ cân qua USB": "USB weighing only",
+  "Anten đã tắt": "Antennas off",
+  "Chỉ cân qua USB. Đã giữ lựa chọn cổng.": "Weighing over USB. Port selection saved.",
+  "Sẽ tắt anten khi kết nối USB.": "Antennas will turn off when USB connects.",
+  "Chưa có xác nhận anten. Kiểm tra USB và firmware E4 RF.": "No antenna confirmation. Check USB and the E4 RF firmware.",
+  "Kiểm thử": "Testing",
   "Độ dao động": "Peak-to-peak",
   "Mục tiêu ≤ 1,0 g": "Target ≤ 1.0 g",
   "Thời gian ổn định": "Last settling time",

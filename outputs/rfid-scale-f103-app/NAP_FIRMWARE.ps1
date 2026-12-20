@@ -12,7 +12,12 @@ Add-Type -AssemblyName System.Windows.Forms
 $picker = New-Object System.Windows.Forms.OpenFileDialog
 $picker.Title = 'Chon firmware RFID F103 (.bin)'
 $picker.Filter = 'Firmware (*.bin)|*.bin'
-$picker.InitialDirectory = Join-Path $appRoot 'firmware\build'
+$latest = Join-Path $appRoot '..\..\firmware\releases\2026-12-20\N704-OLED\firmware\build'
+$picker.InitialDirectory = if (Test-Path -LiteralPath $latest -PathType Container) {
+    (Resolve-Path -LiteralPath $latest).Path
+} else {
+    Join-Path $appRoot 'firmware\build'
+}
 if ($picker.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
     $choice = [System.Windows.Forms.MessageBox]::Show("Nap firmware: $($picker.FileName)?`nGiu nguon USB-C trong suot qua trinh.", 'Xac nhan nap board', 'OKCancel', 'Warning')
     if ($choice -eq [System.Windows.Forms.DialogResult]::OK) {

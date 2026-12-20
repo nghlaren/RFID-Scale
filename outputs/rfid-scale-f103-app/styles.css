@@ -239,3 +239,9 @@ fieldset.rf-field{margin:0;border:0;padding:0}
  .metric-grid small{grid-area:2/1}
  .metric-grid h3{font-size:.825rem;flex-wrap:nowrap}
 }
+
+.rf-master { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-block:12px; flex-wrap:wrap }
+.rf-master strong,.rf-master small { display:block; font-size:14px; line-height:1.4 }
+.rf-master small { font-size:13px; margin-top:3px }
+.rf-master > div { flex:1 1 160px }
+.rf-master .button { width:auto; white-space:nowrap }
