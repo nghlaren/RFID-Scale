@@ -1,0 +1,101 @@
+{
+  "flash_origin": "0x08002000",
+  "flash_limit_bytes": 55296,
+  "mcu": "STM32F103C8T6",
+  "protocol": 1,
+  "calibration_pages": [
+    "0x0800F800",
+    "0x0800FC00"
+  ],
+  "buttons": "TARE only PB12; RESET NRST",
+  "display_step_g": 5,
+  "calibration": "Fixed K -241.400 count/g, no calibration flash writes, median 25 zero",
+  "tag_led": "PB8 active low, CRC-verified EPC reports",
+  "diagnostics": [
+    "pp_dg",
+    "lock_ds",
+    "fs_hz",
+    "MID 04 GD3-00 v1",
+    "GD3-01 V1 shadow filter (mask 16)",
+    "GD3 ALL V0-V5 (mask 32, 96 bytes)"
+  ],
+  "oled_layout": "128x64 status without E4 label, large mass, pp/t/f",
+  "trace_version": 1,
+  "experiment": "EXP_00009",
+  "candidate": "E4-CHECK-5g R2",
+  "live": "Dedicated test-weight OLED build only. MID 01 e3=4 live 0.1 g, tg locked mg, tm locked ADC ms unchanged. 8600 g trial limit.",
+  "oled_test_weights": {
+    "kit_g": [
+      100,
+      500,
+      1000,
+      1000,
+      1000,
+      5000
+    ],
+    "high_from_g": 6000,
+    "exact_display_through_g": 6000,
+    "high_recovery_from_g": 6000,
+    "low_window_g": [
+      -25,
+      25
+    ],
+    "high_window_g": [
+      -60,
+      30
+    ],
+    "unload_window_g": [
+      -20,
+      20
+    ],
+    "high_residual_steps_g": [
+      0,
+      5,
+      10
+    ],
+    "unchanged_layout": true
+  },
+  "parameters": {
+    "nodes": [
+      [
+        "mul",
+        "x",
+        0.00125
+      ],
+      [
+        "clip",
+        "n0",
+        0,
+        2.4
+      ],
+      [
+        "if",
+        "down",
+        "n1",
+        0
+      ],
+      [
+        "sub",
+        "x",
+        "n2"
+      ]
+    ],
+    "output": "n3",
+    "settings": {
+      "gain": 0.9866072908036454
+    }
+  },
+  "data_commit": "0331a02bb7e91f3749876bab8a477ebbb295494b",
+  "variant": "E4-CHECK-5g R2 + N704 switch (MID 5, MID 3 confirmation)",
+  "previous_bin_sha256": "be7e229bb8b8d50897ec3906ece534d1001b916740ab3f0ac48fc05c41177459",
+  "firmware": "firmware\\build\\rfid-f103-app.bin",
+  "bytes": 44464,
+  "sha256": "ca08cc6368143577525612dee56bb93bbeaefa8bb571ed790a79b9ef4e16d5fd",
+  "build": {
+    "text": 44104,
+    "data": 360,
+    "bss": 12184,
+    "flash_limit_bytes": 55296
+  },
+  "hardware_tested": true
+}
