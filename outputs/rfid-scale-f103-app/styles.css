@@ -288,7 +288,6 @@ fieldset.rf-field{margin:0;border:0;padding:0}
 :is(.variance-line,.variance-label).over{color:var(--error);background:var(--error-wash)}
 :is(.variance-line,.variance-label).under{color:var(--blue-deep);background:var(--selection)}
 :is(.variance-line,.variance-label).exact{color:var(--good);background:var(--good-wash)}
-.weigh-warning{color:var(--warn);background:var(--warn-wash);padding:.5rem .75rem;border-radius:.4rem}
 #entryGate,#dispatchGate{margin-top:1rem}
 #entryError:empty,#dispatchError:empty{display:none}
 #stockSearch{width:min(100%,18rem)}
@@ -313,3 +312,50 @@ fieldset.rf-field{margin:0;border:0;padding:0}
   .transaction .entry-dates{grid-template-columns:1fr}
   .material-amounts strong{font-size:.9rem}
 }
+
+/* Stock summary and RFID comparison use the same surfaces as the weighing view. */
+.stock-overview .stock-totals{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stock-totals>div{padding:.95rem .85rem}
+.stock-totals strong{font-size:clamp(1.1rem,1.45vw,1.45rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stock-totals small{display:block;font-size:.78rem;color:var(--muted)}
+.stock-totals>div:first-child::before{background-image:url("icons/plus.svg");background-color:#edebff}
+.stock-totals>div:nth-child(4)::before{background:#e4faf8 url("icons/scale.svg") center/1.0625rem no-repeat}
+.stock-totals>div:nth-child(6)::before{background:#ffe8e8 url("icons/alert.svg") center/1.0625rem no-repeat}
+#balanceRows td:nth-child(n+3),#balanceTotal td:nth-child(n+3),#movementRows td:nth-child(7){text-align:right;font-variant-numeric:tabular-nums}
+#balanceTotal td{background:var(--paper);font-weight:600;border-bottom:0}
+#balanceRows td:last-child{font-weight:600}
+.report-pages{justify-content:flex-end;margin-top:.8rem}
+.report-pages,.report-note,.movement-diff{font-size:.8125rem;color:var(--muted)}
+.report-note{margin-top:.75rem}
+.movement-diff{display:block;color:var(--warn)}
+#issueCheck{margin-top:.8rem}
+.scan-audit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem;margin-bottom:1rem}
+.scan-audit>div{border:1px solid var(--line);border-radius:.625rem;padding:.8rem 1rem;display:grid;gap:.35rem;align-content:space-between}
+.scan-audit span{color:var(--muted);font-size:.8125rem}
+.scan-audit strong{font-size:1.35rem;font-weight:560}
+#scanMatched{color:var(--good)}
+#scanMissing,#scanExtra{color:var(--warn)}
+#scanUnknown{color:var(--error)}
+.variance-label.pending{color:var(--warn);background:var(--warn-wash)}
+@media(max-width:900px){.scan-audit{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+  .stock-overview .stock-totals,.scan-audit{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scan-audit>div:last-child{grid-column:span 2;display:flex;align-items:center;justify-content:space-between}
+  [data-view=stock] .section-toolbar{flex-wrap:wrap}
+}
+
+#receiveMethods .receive-method{width:100%;text-align:left;justify-content:flex-start;gap:1rem;margin-top:1rem;padding:1rem}
+.receive-method .icon{flex-shrink:0}
+.receive-method strong,.receive-method small{display:block}
+.receive-method strong{font-size:1rem;font-weight:560}
+.receive-method small{font-size:.85rem;color:var(--muted);margin-top:.3rem;font-weight:400}
+#manualUnit,#lotSource{width:100%;text-overflow:ellipsis}
+#sourceFields{min-width:0}
+#manualGreen::before{background:#20906b}
+#manualRed::before{background:#d44848}
+#materialFields input:read-only{background:var(--paper);color:var(--muted)}
+
+.lot-actions{display:flex;gap:1rem;align-items:center}
+.lot-actions button:last-child{color:var(--error)}
+.lot-time{display:block;color:var(--muted);font-size:.76rem}
+#manualForm input:read-only{background:var(--paper);color:var(--muted)}

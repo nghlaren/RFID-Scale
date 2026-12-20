@@ -73,14 +73,25 @@ export function checkEntry(record,bill){
   }
 }
 export function validateCycles(ledger,mode){
-  const boxes=new Map(),ids=new Set();
+  const boxes=new Map(),active=new Set();
+  if(ledger.archivedContainers!==undefined && !Array.isArray(ledger.archivedContainers))
+    throw Error('Danh sách hộp không hợp lệ.');
+  for(const box of ledger.archivedContainers??[]){
+    validateContainer(box,mode);
+    if(boxes.has(box.id))throw Error('Hộp đã được đăng ký.');
+    boxes.set(box.id,box);
+  }
   if(ledger.containers!==undefined && !Array.isArray(ledger.containers))
     throw Error('Danh sách hộp không hợp lệ.');
   for(const box of ledger.containers??[]){
     validateContainer(box,mode);
-    if(boxes.has(box.epc)||ids.has(box.id))throw Error('Hộp đã được đăng ký.');
-    boxes.set(box.epc,box);
-    ids.add(box.id);
+    if(active.has(box.epc)||boxes.has(box.id))throw Error('Hộp đã được đăng ký.');
+    boxes.set(box.id,box);
+    active.add(box.epc);
+  }
+  for(const box of ledger.archivedContainers??[]){
+    const last=ledger.records.find(r=>r.containerId===box.id);
+    if(last?.result?.remainingG!==0)throw Error('Chỉ có thể xóa hộp rỗng.');
   }
   const issued=new Map();
   for(const bill of ledger.shipments){
@@ -96,8 +107,8 @@ export function validateCycles(ledger,mode){
   for(let i=ledger.records.length-1;i>=0;i--){
     const r=ledger.records[i];
     if(r.containerId!==undefined){
-      const box=boxes.get(r.epc);
-      if(!box || box.id!==r.containerId || box.tareG!==r.tareG || box.boxName!==r.boxName)
+      const box=boxes.get(r.containerId);
+      if(!box || box.epc!==r.epc || box.tareG!==r.tareG || box.boxName!==r.boxName)
         throw Error('Bản ghi không khớp với hộp đã đăng ký.');
     }
     const previous=last.get(r.epc),bill=issued.get(previous?.id);

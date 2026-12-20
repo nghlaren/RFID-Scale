@@ -84,8 +84,15 @@
         <div><strong id="scanCount">0</strong> <span id="scanUnit">thẻ nhận dạng</span></div>
         <div id="scanSummary"></div>
       </div>
+      <div class="scan-audit" id="scanAudit">
+        <div><span>Theo hệ thống</span><strong id="scanExpected">0</strong></div>
+        <div><span>Khớp</span><strong id="scanMatched">0</strong></div>
+        <div><span>Chưa tìm thấy</span><strong id="scanMissing">0</strong></div>
+        <div><span>Ngoài tồn kho</span><strong id="scanExtra">0</strong></div>
+        <div><span>Thẻ lạ</span><strong id="scanUnknown">0</strong></div>
+      </div>
       <div class="table-scroll" tabindex="0"><table>
-        <thead><tr><th>Hộp</th><th>Vật tư</th><th>Mã vật tư</th><th>Mã màu</th><th>Số lô</th><th>Trạng thái</th><th>EPC</th></tr></thead>
+        <thead><tr><th>Hộp</th><th>Vật tư</th><th>Mã vật tư</th><th>Mã màu</th><th>Số lô</th><th>Trạng thái</th><th>Kết quả</th><th>EPC</th></tr></thead>
         <tbody id="scanRows"></tbody>
       </table></div>
       <p class="empty-history" id="scanEmpty">Đưa các thẻ vào vùng đọc của anten.</p>
@@ -95,15 +102,49 @@
 
   <div class="page qa" data-view="test" hidden></div>
 <div class="page" data-view="stock" hidden>
-    <div class="section-toolbar"><p>Tồn kho</p><button id="stockCsv" class="button secondary" type="button">Xuất CSV</button></div>
-    <div class="stock-overview">    <div class="stock-totals"><div><span>Hộp trong kho</span><strong id="stockCount">0 vật</strong></div><div><span id="stockMassLabel">Tổng tịnh</span><strong id="stockMass">0 g</strong></div><div><span>Đang cấp phát</span><strong id="expiringCount">0 vật</strong></div><div><span>Vượt định mức</span><strong id="expiredCount">0 vật</strong></div></div><section class="stock-composition" aria-labelledby="stockPieTitle"><div class="history-head"><h2 id="stockPieTitle">Cơ cấu vật tư</h2><span id="stockPieCount" class="badge"></span></div><p class="pie-subtitle">Theo khối lượng tồn kho</p><div id="stockPieBody" class="pie-body" hidden><div class="pie-visual"><svg id="stockPie" viewBox="0 0 200 200" role="img" aria-label="Cơ cấu khối lượng tồn kho"></svg><div class="pie-center" aria-hidden="true"><strong id="stockPieTotal"></strong><span id="stockPieUnit"></span></div></div><ul id="stockPieLegend" class="pie-legend" aria-label="Khối lượng và tỷ trọng theo vật tư"></ul></div><div id="stockPieEmpty" class="pie-empty"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="14"/></svg><p>Chưa có hàng trong kho</p></div></section></div>
+    <div class="section-toolbar"><p>Tồn kho</p><div class="action-row">
+        <button id="stockCsv" class="button secondary" type="button">Xuất CSV</button>
+        <button id="receiveStock" class="button icon-plus" type="button">Nhập kho</button>
+      </div></div>
+    <div class="stock-overview">
+      <div class="stock-totals">
+        <div><span>Tổng nhập kho</span><strong id="receivedMass">0 g</strong></div>
+        <div><span id="stockMassLabel">Tồn hiện tại</span><strong id="stockMass">0 g</strong></div>
+        <div><span>Đang cấp phát</span><strong id="issuedMass">0 g</strong><small id="expiringCount"></small></div>
+        <div><span>Tổng tiêu hao</span><strong id="usedMass">0 g</strong></div>
+        <div><span>Hộp trong kho</span><strong id="stockCount">0</strong></div>
+        <div><span>Vượt định mức</span><strong id="expiredCount">0</strong></div>
+      </div>
+      <section class="stock-composition" aria-labelledby="stockPieTitle"><div class="history-head"><h2 id="stockPieTitle">Cơ cấu vật tư</h2><span id="stockPieCount" class="badge"></span></div><p class="pie-subtitle">Theo khối lượng tồn kho</p><div id="stockPieBody" class="pie-body" hidden><div class="pie-visual"><svg id="stockPie" viewBox="0 0 200 200" role="img" aria-label="Cơ cấu khối lượng tồn kho"></svg><div class="pie-center" aria-hidden="true"><strong id="stockPieTotal"></strong><span id="stockPieUnit"></span></div></div><ul id="stockPieLegend" class="pie-legend" aria-label="Khối lượng và tỷ trọng theo vật tư"></ul></div><div id="stockPieEmpty" class="pie-empty"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="14"/></svg><p>Chưa có hàng trong kho</p></div></section></div>
+    <section class="history-panel">
+      <div class="history-head"><h2>Nhập – xuất – tồn</h2><small>Lũy kế theo mã vật tư · g</small></div>
+      <div class="table-scroll" tabindex="0"><table>
+        <thead><tr><th>Vật tư</th><th>Mã vật tư</th><th class="number">Tổng nhập</th><th class="number">Đang cấp phát</th><th class="number">Tiêu hao</th><th class="number" id="adjustHead">Lệch trước cấp</th><th class="number">Tồn hiện tại</th></tr></thead>
+        <tbody id="balanceRows"></tbody><tfoot id="balanceTotal"></tfoot>
+      </table></div>
+      <p class="empty-history" id="noBalance">Chưa có giao dịch nhập kho.</p>
+      <p class="report-note" id="balanceNote" hidden></p>
+    </section>
     <section class="history-panel">
       <div class="history-head"><h2><label for="stockSearch">Tra cứu vật tư và đối soát</label></h2><input id="stockSearch" type="search" placeholder="Hộp, EPC, vật tư, lô, lệnh"></div>
       <div class="table-scroll" tabindex="0"><table>
-        <thead><tr><th>Hộp</th><th>Vật tư</th><th>Mã vật tư</th><th>Mã màu</th><th>Số lô</th><th class="number">Tịnh (g)</th><th class="number">Bì (g)</th><th>EPC</th></tr></thead>
+        <thead><tr><th>Hộp</th><th>Vật tư</th><th>Mã vật tư</th><th>Mã màu</th><th>Số lô</th><th class="number">Tịnh (g)</th><th class="number">Bì (g)</th><th>EPC</th><th id="lotActions" hidden>Thao tác</th></tr></thead>
         <tbody id="stockRows"></tbody>
       </table></div>
       <div class="empty-history" id="stockEmpty"><p>Kho chưa có hàng</p><small>Đăng ký hộp rỗng rồi cân hộp có vật tư để nhập kho.</small></div>
+    </section>
+    <section class="history-panel">
+      <div class="history-head"><h2>Biến động kho</h2><small>Tồn toàn kho · g</small></div>
+      <div class="table-scroll" tabindex="0"><table>
+        <thead><tr><th>Thời gian</th><th>Giao dịch</th><th>Hộp</th><th>Vật tư</th><th>Lệnh sản xuất</th><th class="number">Tồn trước</th><th class="number">Biến động</th><th class="number">Tồn sau</th><th>Số lô</th><th>EPC</th></tr></thead>
+        <tbody id="movementRows"></tbody>
+      </table></div>
+      <p class="empty-history" id="noMovements">Chưa có giao dịch nhập kho.</p>
+      <div class="action-row report-pages" id="movementPages" hidden>
+        <button type="button" class="button small secondary" id="movementPrev">Mới hơn</button>
+        <span id="movementRange"></span>
+        <button type="button" class="button small secondary" id="movementNext">Cũ hơn</button>
+      </div>
     </section>
     <section class="history-panel">
       <div class="history-head"><h2>Đối soát theo lệnh sản xuất</h2><small>Chọn lệnh để xem chi tiết.</small></div>
@@ -116,7 +157,7 @@
     <section class="history-panel">
       <div class="history-head"><h2>Hộp đã đăng ký</h2></div>
       <div class="table-scroll" tabindex="0"><table>
-        <thead><tr><th>Hộp</th><th>EPC</th><th class="number">Bì (g)</th><th>Trạng thái</th><th>Thời gian đăng ký</th></tr></thead>
+        <thead><tr><th>Hộp</th><th>EPC</th><th class="number">Bì (g)</th><th>Trạng thái</th><th>Thời gian đăng ký</th><th>Thao tác</th></tr></thead>
         <tbody id="boxRows"></tbody>
       </table></div>
       <p class="empty-history" id="noBoxes">Chưa đăng ký hộp nào.</p>
@@ -231,6 +272,10 @@
   <form id="dispatchForm">
     <h2 id="dispatchTitle">Cấp phát vật tư</h2>
     <div id="dispatchItem"></div>
+    <div id="issueCheck" hidden>
+      <p class="entry-error" id="issueDifference" role="alert"></p>
+      <label class="print-choice"><input type="checkbox" id="acceptDifference"> Tôi đã kiểm tra và xác nhận số cân thực tế.</label>
+    </div>
     <div id="jobFields" class="entry-dates">
       <div><label class="entry-label" for="workOrder">Lệnh sản xuất</label><input id="workOrder" required maxlength="80" placeholder="LSX-001" autocomplete="off"></div>
       <div><label class="entry-label" for="targetG">Định mức (g)</label><input id="targetG" type="number" min="1" max="10000" step="1" required placeholder="300"></div>
@@ -249,6 +294,42 @@
   </form>
 </dialog>
 <dialog id="receiptDialog" class="warehouse-dialog" aria-labelledby="receiptTitle"><div class="receipt-actions"><button id="closeReceipt" class="button secondary" type="button">Đóng</button><button id="printReceipt" class="button" type="button">In phiếu / Lưu PDF</button></div><article id="receiptPaper"><p class="receipt-brand">Trạm cân RFID</p><h2 id="receiptTitle">Phiếu xuất kho</h2><div id="receiptContent"></div></article><p class="entry-note receipt-actions">Phiếu đã lưu. In lại không trừ thêm tồn kho.</p></dialog>
+<dialog id="receiveDialog" class="warehouse-dialog transaction" aria-labelledby="receiveTitle">
+  <h2 id="receiveTitle">Nhập kho</h2>
+  <div id="receiveMethods">
+    <button class="button secondary receive-method" type="button" id="weighReceipt">
+      <svg class="icon tile mint" aria-hidden="true"><use href="#i-scale"/></svg>
+      <span><strong>Cân với RFID</strong><small>Đọc EPC và cân từng hộp để lấy khối lượng tịnh.</small></span>
+    </button>
+    <button class="button secondary receive-method" type="button" id="manualReceipt">
+      <svg class="icon tile" aria-hidden="true"><use href="#i-box"/></svg>
+      <span><strong>Nhập số liệu</strong><small>Nhập khối lượng theo lô bằng kg hoặc g, không cần cân và thẻ.</small></span>
+    </button>
+    <div class="entry-actions"><button type="button" id="closeReceive" class="button secondary">Hủy</button></div>
+  </div>
+  <form id="manualForm" hidden>
+    <p id="manualInfo" class="entry-note" hidden></p>
+    <div class="quick-material">
+      <span class="muted">Điền nhanh</span>
+      <button type="button" id="manualGreen" class="button secondary small">Green Masterbatch</button>
+      <button type="button" id="manualRed" class="button secondary small">Red Masterbatch</button>
+    </div>
+    <div class="entry-dates">
+      <div><label class="entry-label" for="manualName">Tên vật tư</label><input id="manualName" name="productName" required maxlength="120" placeholder="Green Masterbatch"></div>
+      <div><label class="entry-label" for="manualCode">Mã vật tư</label><input id="manualCode" name="materialCode" required maxlength="60" placeholder="MB-GRN-01"></div>
+      <div><label class="entry-label" for="manualColor">Mã màu</label><input id="manualColor" name="colorCode" maxlength="60" placeholder="Không bắt buộc"></div>
+      <div><label class="entry-label" for="manualBatch">Số lô</label><input id="manualBatch" name="batch" maxlength="80" placeholder="Không bắt buộc"></div>
+      <div><label class="entry-label" for="manualMass" id="manualMassLabel">Khối lượng tịnh</label><input id="manualMass" inputmode="decimal" maxlength="20" autocomplete="off" required placeholder="500"></div>
+      <div><label class="entry-label" for="manualUnit">Đơn vị</label><select id="manualUnit"><option>kg</option><option>g</option></select></div>
+    </div>
+    <p id="manualPreview" class="entry-note" role="status"></p>
+    <p id="manualError" class="entry-error" role="alert"></p>
+    <div class="entry-actions">
+      <button type="button" id="cancelManual" class="button secondary">Hủy</button>
+      <button type="submit" class="button" id="saveManual">Xác nhận nhập kho</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="entryDialog" class="warehouse-dialog transaction" aria-labelledby="entryTitle">
   <form id="entryForm">
     <h2 id="entryTitle">Nhập kho</h2>
@@ -259,6 +340,11 @@
       <p class="entry-note">Chỉ đăng ký hộp rỗng có đủ nắp, nhãn và thẻ. Số cân hiện tại sẽ được lưu làm bì.</p>
     </fieldset>
     <fieldset id="materialFields" hidden disabled>
+      <div id="sourceFields" hidden>
+        <label class="entry-label" for="lotSource">Nguồn vật tư</label>
+        <select id="lotSource"></select>
+        <p id="lotHint" class="entry-note"></p>
+      </div>
       <div class="quick-material">
         <span class="muted">Điền nhanh</span>
         <button type="button" class="button secondary small" id="fillGreen">Green Masterbatch</button>

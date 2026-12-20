@@ -1,4 +1,6 @@
 import {tr,locale} from './i18n.js';
+import {massLabel} from './receipt-view.js';
+import {compareTags,stockReport,issueDifference} from './stock-report.js';
 import {variancePercent} from './materials.js';
 
 function element(tag,text='',className=''){
@@ -55,12 +57,6 @@ export function describeWeight(parent,reading,item,register=false){
   const pairs=register?[['Bì tự động',reading.weight]]:[['Cả hộp',reading.weight]];
   if(item?.tareG!=null)pairs.push(['Bì',item.tareG],['Tịnh',reading.weight-item.tareG]);
   parent.append(amounts(pairs));
-  if(reading.weightSource==='oled'){
-    const diff=Math.abs(reading.usbWeight-reading.weight)>2.5;
-    const note=tr('Nhập theo OLED · Số đo USB gốc')+' '+grams(reading.usbWeight)+
-      (diff?' · '+tr(reading.result?'OLED lệch hơn 2,5 g.':'OLED lệch hơn 2,5 g. Kiểm tra lại trước khi lưu.'):'');
-    parent.append(element('p',note,'entry-note'+(diff?' weigh-warning':'')));
-  }
 }
 
 export function describeReturn(parent,result,append=false){
@@ -88,8 +84,23 @@ function appendRow(body,values){
   body.append(row);
 }
 
-export function appendStock(body,r,net){
-  appendRow(body,[r.boxName,r.productName,r.materialCode,r.colorCode,r.batch,net??tr('Chưa có bì'),r.tareG,r.epc]);
+export function appendStock(body,r,net,actions){
+  const values=[r.boxName,r.productName,r.materialCode,r.colorCode,r.batch,net??tr('Chưa có bì'),r.tareG,r.epc];
+  if(actions){
+    const source=element('span',tr('Nhập số liệu'));
+    source.append(element('small',new Date(r.time).toLocaleString(locale()),'lot-time'));
+    values[0]=source;
+    const buttons=element('div','','lot-actions');
+    for(const [label,handler] of [['Sửa',actions.edit],['Xóa',actions.remove]]){
+      const button=element('button',tr(label),'order-link');
+      button.type='button';
+      button.title=join([tr(label),r.productName,r.batch]);
+      button.onclick=()=>handler(r);
+      buttons.append(button);
+    }
+    values.push(buttons);
+  }else if(actions===null)values.push('—');
+  appendRow(body,values);
 }
 
 export function appendCycle(body,r,open){
@@ -102,30 +113,115 @@ export function appendCycle(body,r,open){
   appendRow(body,[link,r.productName,x.usedG,x.targetG,resultText(x),x.remainingG,badge]);
 }
 
-export function appendBox(body,box,info){
-  appendRow(body,[box.boxName,box.epc,box.tareG,boxStatus(info),new Date(box.time).toLocaleString(locale())]);
+export function appendBox(body,box,info,remove){
+  const button=element('button',tr('Xóa hộp'),'order-link');
+  button.type='button';
+  button.disabled=info?.state!=='empty';
+  button.title=button.disabled?tr('Chỉ có thể xóa hộp rỗng.'):tr('Xóa hộp')+' · '+box.boxName;
+  button.onclick=()=>remove(box);
+  appendRow(body,[box.boxName,box.epc,box.tareG,boxStatus(info),new Date(box.time).toLocaleString(locale()),button]);
 }
 
 export function renderTags(epcs,directory,broken){
-  const body=document.getElementById('scanRows');
-  const summary=document.getElementById('scanSummary');
+  const body=byId('scanRows');
+  const summary=byId('scanSummary');
   body.replaceChildren();
-  let known=0;
-  for(const epc of epcs){
-    const info=directory.get(epc);
-    const item=info?.item??info?.bill?.items[0];
-    if(info?.box || item)known++;
-    appendRow(body,[info?.box?.boxName,item?.productName,item?.materialCode,item?.colorCode,item?.batch,
-      broken?'—':boxStatus(info),epc]);
+  const audit=compareTags(epcs,directory);
+  byId('scanAudit').hidden=broken;
+  for(const key of ['Expected','Matched','Missing','Extra','Unknown']){
+    byId('scan'+key).textContent=broken?'—':audit[key.toLowerCase()].toLocaleString(locale());
   }
-  document.getElementById('scanCount').textContent=epcs.size.toLocaleString(locale());
-  document.getElementById('scanUnit').textContent=tr(epcs.size===1?'thẻ nhận dạng được':'thẻ nhận dạng');
-  document.getElementById('scanEmpty').hidden=!!epcs.size;
+  for(const {epc,info,status} of audit.rows){
+    const item=info?.item??info?.bill?.items[0];
+    const tone=status==='Khớp'?'exact':status==='Thẻ lạ'?'over':'pending';
+    const badge=broken?'—':element('span',tr(status),'variance-label '+tone);
+    appendRow(body,[info?.box?.boxName??item?.boxName,item?.productName,item?.materialCode,item?.colorCode,item?.batch,
+      broken?'—':boxStatus(info),badge,epc]);
+  }
+  byId('scanCount').textContent=epcs.size.toLocaleString(locale());
+  byId('scanUnit').textContent=tr(epcs.size===1?'thẻ nhận dạng được':'thẻ nhận dạng');
+  byId('scanEmpty').hidden=!!epcs.size;
   summary.textContent=broken?tr('Không đọc được dữ liệu kho'):
-    join([known+' '+tr('đã đăng ký'),(epcs.size-known)+' '+tr('chưa đăng ký')]);
+    tr('Đối chiếu với các hộp trong kho. Quét lại khi thay đổi vùng đọc.');
 }
 
 export function matchesRecord(r,q){
   return [r.epc,r.batch,r.productName,r.materialCode,r.boxName,r.colorCode,r.result?.order]
     .some(v=>String(v??'').toLocaleLowerCase('vi-VN').includes(q));
+}
+
+const byId=id=>document.getElementById(id);
+export function describeDifference(item,gross){
+  const delta=issueDifference(item,gross);
+  const warn=!!delta?.difference;
+  byId('issueCheck').hidden=!warn;
+  const confirm=byId('acceptDifference');
+  confirm.required=warn;
+  confirm.checked=false;
+  byId('issueDifference').textContent=warn?join([
+    tr('Tồn đã lưu')+' '+grams(delta.expected),tr('Tịnh thực tế')+' '+grams(delta.actual),
+    tr('Lệch trước cấp')+' '+signed(delta.difference)+' g'+
+      (delta.percent===null?'':' ('+signed(delta.percent)+'%)')
+  ]):'';
+}
+
+const pageSize=10;
+function movementPage(events,start){
+  const body=byId('movementRows');
+  body.replaceChildren();
+  for(const e of events.slice(start,start+pageSize)){
+    const r=e.record;
+    const type=element('span',tr(e.type),'variance-label '+(e.delta<0?'under':'exact'));
+    const change=element('span',signed(e.delta));
+    if(r.manualId)change.append(element('small',grams(r.weight-r.tareG),'movement-diff'));
+    if(e.difference){
+      change.append(element('small',tr('Lệch trước cấp')+' '+signed(e.difference)+' g','movement-diff'));
+    }
+    appendRow(body,[new Date(e.time).toLocaleString(locale()),type,r.boxName,r.productName,
+      e.order,e.before,change,e.after,r.batch,r.epc]);
+  }
+  byId('movementPages').hidden=events.length<=pageSize;
+  byId('movementRange').textContent=(start+1)+'–'+Math.min(start+pageSize,events.length)+' / '+events.length;
+  const prev=byId('movementPrev'),next=byId('movementNext');
+  prev.disabled=start===0;
+  next.disabled=start+pageSize>=events.length;
+  prev.onclick=()=>movementPage(events,start-pageSize);
+  next.onclick=()=>movementPage(events,start+pageSize);
+}
+
+let lastLedger,report;
+export function renderReport(ledger,q){
+  if(ledger!==lastLedger){
+    report=stockReport(ledger);
+    lastLedger=ledger;
+  }
+  const {groups,total,events,unknown}=report;
+  for(const key of ['received','issued','used'])byId(key+'Mass').textContent=massLabel(total[key]);
+  const adjusted=events.some(e=>e.difference);
+  byId('adjustHead').hidden=!adjusted;
+  const notes=[];
+  if(unknown)notes.push(tr('Chỉ tính hộp có bì'));
+  if(adjusted)notes.push(tr('Lệch trước cấp bằng tịnh thực tế trừ tồn đã lưu. Tiêu hao chỉ tính từ lúc cấp đến lúc trả.'));
+  byId('balanceNote').hidden=!notes.length;
+  byId('balanceNote').textContent=join(notes);
+  const values=g=>[g.received,g.issued,g.used,...(adjusted?[signed(g.adjustment)]:[]),g.available];
+  for(const g of groups){
+    const link=element('button',g.name,'order-link');
+    link.type='button';
+    link.title=tr('Xem chi tiết vật tư');
+    link.onclick=()=>{
+      const input=byId('stockSearch');
+      input.value=g.code||g.name;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+      input.scrollIntoView({block:'center'});
+    };
+    appendRow(byId('balanceRows'),[link,g.code,...values(g)]);
+  }
+  if(groups.length)appendRow(byId('balanceTotal'),[tr('Tổng cộng'),' ',...values(total)]);
+  byId('noBalance').hidden=!!groups.length;
+  const shown=events.filter(e=>matchesRecord(e.record,q)||e.order?.toLocaleLowerCase('vi-VN').includes(q));
+  byId('noMovements').hidden=!!shown.length;
+  byId('noMovements').textContent=tr(q?'Không có kết quả phù hợp':'Chưa có giao dịch nhập kho.');
+  movementPage(shown,0);
 }

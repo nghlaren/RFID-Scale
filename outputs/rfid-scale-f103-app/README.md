@@ -23,11 +23,21 @@ Mở [START_APP.cmd](START_APP.cmd). Nếu app đã mở, tải lại trang trư
 
 Còn vật tư thì có thể cấp tiếp hộp A cho lệnh khác. Khi trả hết, hộp vẫn giữ bì để nhập lô mới. Giao dịch cũ thiếu bì vẫn có trong lịch sử và không dùng để tính tiêu hao.
 
+### Theo dõi vật tư và kiểm kê
+
+- **Vật tư → Nhập kho → Cân với RFID** mở màn hình cân hoặc mở thẳng phiếu nhập khi đã nhận đúng một hộp đủ điều kiện.
+- **Vật tư → Nhập kho → Nhập số liệu** dùng cho vật tư chưa chia vào hộp RFID. Nhập tên, mã vật tư và khối lượng tịnh. Mã màu và số lô có thể bổ sung khi đưa vật tư vào hộp. Chọn kg hoặc g, dùng dấu phẩy hoặc dấu chấm cho phần thập phân và không dùng dấu phân cách hàng nghìn. Khối lượng được lưu đến 1 g. Lô này có trong tồn kho nhưng không làm tăng số EPC cần kiểm kê.
+- Khi cân hộp chứa vật tư lấy từ lô đã nhập, chọn **Nguồn vật tư → Lấy từ lô đã nhập** rồi chọn đúng lô. Ví dụ, từ 500 kg chuyển 1,2 kg vào hộp A thì lô còn 498,8 kg và tổng kho vẫn là 500 kg. Chỉ chọn **Nhập mới từ bên ngoài** khi vật tư đó chưa được tính vào tồn kho.
+- Trong **Tra cứu vật tư và đối soát**, chọn **Sửa** hoặc **Xóa** ở dòng nhập thủ công. Nếu đã chuyển vật tư vào hộp, chỉ có thể sửa tổng lượng nhập từ mức đã chuyển trở lên. Xóa lô sẽ trừ phần chưa chuyển. Lịch sử nhập và các thay đổi vẫn xem được trong **Biến động kho**.
+- **Nhập – xuất – tồn** tổng hợp theo mã vật tư qua tất cả các lô. Chọn tên vật tư để lọc chi tiết. **Biến động kho** hiển thị tồn toàn kho trước và sau từng giao dịch, kể cả khi lọc theo hộp hoặc lệnh.
+- Khi cấp, app trừ toàn bộ tồn đã lưu của hộp và ghi khối lượng tịnh cân lại vào **Đang cấp phát**. Nếu hai số khác nhau, kiểm tra đúng hộp, nắp và số cân rồi xác nhận hoặc hủy để cân lại. Phần lệch được ghi riêng. Khi trả, app cộng lượng còn lại vào tồn và chỉ tính lượng đã dùng trong lần cấp đó. Hoàn trả không làm tăng tổng nhập.
+- **Kiểm kê RFID** đối chiếu với các hộp đang trong kho. Chọn **Quét lại** khi chỉ có A trong vùng đọc, sau đó đưa thêm B vào. **Chưa tìm thấy** nghĩa là chưa đọc được EPC trong phiên này. **Ngoài tồn kho** gồm hộp đã đăng ký còn rỗng hoặc đang cấp phát. **Thẻ lạ** là EPC không khớp hồ sơ hiện hành. Kiểm kê không ghi giao dịch hay cập nhật khối lượng.
+
 ### Đọc kết quả
 
 Ví dụ giả định với bì 150 g, cả hộp trước cấp 1.350 g và sau trả 1.020 g. Tiêu hao bằng 1.350 − 1.020 = **330 g**. Tồn tịnh bằng 1.020 − 150 = **870 g**. Với định mức 300 g, phần vượt là **30 g (+10%)**. Nếu số trả thấp hơn bì hoặc cao hơn số lúc cấp, kiểm tra lại hộp và nắp rồi cân lại.
 
-Trên bản R2 có nhận dạng tạ, [quy tắc hiển thị OLED](../../firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c) có thể đưa 1.020 g về 1.000 g. App ghi theo OLED và lưu riêng số USB. Khi hai số lệch trên 2,5 g, hộp thoại có cảnh báo. Có thể thử quanh 1.380 g trước cấp và 1.050 g sau trả để tránh vùng này. Khi trình diễn, dùng kết quả thực tế.
+Trên bản R2 có nhận dạng tạ, [quy tắc hiển thị OLED](../../firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c) có thể đưa 1.020 g về 1.000 g. App ghi theo OLED và lưu riêng số USB. Có thể thử quanh 1.380 g trước cấp và 1.050 g sau trả để tránh vùng này. Khi trình diễn, dùng kết quả thực tế.
 
 ### Tập bằng mô phỏng
 
