@@ -17,7 +17,8 @@ Cân dùng **STM32F103C8T6**, HX711, OLED và đầu đọc UHF RFID **Nation N7
 | Thành phần | Cách hoạt động |
 | --- | --- |
 | OLED | Hiển thị theo bước **5 g**. Dòng trạng thái hiện `ZERO`, `DANG CAN`, `ON DINH`, `NGOAI DAI` hoặc `QUA TAI`. Đã bỏ nhãn E4. |
-| Cân điện tử trên app | Khi hiện **OLED · R2**, ô **Khối lượng** lấy đúng dòng chính từ OLED (**d = 5 g**) trong từng bản tin, gồm cả cảnh báo ngoài dải và quá tải. Khi bấm **Lưu lượt cân**, app chốt khối lượng nhập kho theo số OLED và lưu riêng số đo USB gốc. |
+| Cân điện tử trên app | Khi hiện **OLED · R2**, ô **Khối lượng** lấy đúng dòng chính từ OLED (**d = 5 g**) trong từng bản tin, gồm cả cảnh báo ngoài dải và quá tải. App chốt bì và khối lượng từng lượt theo OLED, lưu riêng số USB gốc. |
+| [Quản lý vật tư](outputs/rfid-scale-f103-app/README.md) | Cân từng hộp theo EPC, theo dõi tồn tịnh và đối soát tiêu hao theo lệnh sản xuất. Kiểm kê RFID đếm nhiều EPC và không ghi khối lượng. |
 | Khối lượng qua USB | Trường `weight_g` có một chữ số thập phân. K cố định **−241,400 count/g** cho cân thử. Có thể trừ bì bằng app hoặc nút TARE (PB12). Bản này không ghi K mới qua mục Hiệu chuẩn. |
 | Dải tải | Mục tiêu thiết kế 10 kg. Dải đã thử tới **8,6 kg**. Chưa xác nhận độ chính xác đến 10 kg. |
 | RFID | Bật hoặc tắt toàn bộ đầu đọc từ app, giữ lựa chọn cổng. Khi tắt, cân vẫn gửi dữ liệu qua USB. Khi bật, app giới hạn công suất tối đa 15 dBm mỗi cổng. |

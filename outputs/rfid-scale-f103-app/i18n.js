@@ -15,7 +15,8 @@ export function tr(source) {
   return source;
 }
 
-export function itemCount(n) {
+export function itemCount(n,containers=false) {
+  if(containers)return n.toLocaleString(locale())+(isEnglish()?(n===1?' container':' containers'):' hộp');
   return n.toLocaleString(locale()) + (isEnglish() ? (n === 1 ? ' item' : ' items') : ' vật');
 }
 

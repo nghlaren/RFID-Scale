@@ -1,3 +1,4 @@
+import {variancePercent} from './materials.js';
 export const SAMPLE_EPC='E28278840000000000901DB7';
 export const SCALE_TTL=500,TAG_TTL=2000,STABLE_MS=800;
 // Round ties away from zero, including negative values after taring.
@@ -17,6 +18,10 @@ function oledGrams(line){
   if(typeof line!=='string'||!/^-?(?:0|[1-9][0-9]{0,3}) g$/.test(line))return null;
   const value=Number(line.slice(0,-2));
   return Math.abs(value)<=8600 && value%5===0 ? value : null;
+}
+// Display and ledger use the same numeric rule. A malformed OLED field blocks capture.
+export function indicatedGrams(frame){
+  return Object.hasOwn(frame,'oled')?oledGrams(frame.oled):roundGrams(frame.weight_g,5);
 }
 export function scaleIndicator(frame,locale){
   const valid=frame?.valid===1 && frame.status===0 && frame.tare_done===1 && Number.isFinite(frame.weight_g);
@@ -88,7 +93,7 @@ export class WeighSession{
   // Keep stability and overload checks on the original USB samples. Capture
   // the inventory amount and its source together from this same frame.
   const mirrored=Object.hasOwn(x,'oled');
-  const weight=mirrored?oledGrams(x.oled):roundGrams(x.weight_g,5);
+  const weight=indicatedGrams(x);
   if(!Number.isFinite(weight)||weight<=0)return {ok:false,reason:'Chờ khối lượng OLED hợp lệ để nhập kho',tone:'warn'};
   return {ok:true,reason:'Ổn định · có thể lưu bản ghi',tone:'good',epc:tags[0].epc,
     weight,usbWeight:x.weight_g,weightSource:mirrored?'oled':'display-5g'};
@@ -107,4 +112,11 @@ export function validateMetadata({productName,batch,harvestDate,expiryDate}){
  if(expiryDate<harvestDate)throw Error('Hạn sử dụng phải từ ngày thu hoạch trở đi.');
  return {productName,batch,harvestDate,expiryDate};
 }
-export function csv(records,tr=s=>s){const q=s=>'"'+String(s).replaceAll('"','""')+'"',safe=s=>/^[\s]*[=+\-@]/.test(s)?"'"+s:s;return '\uFEFF'+[['Thời gian cân ISO','EPC','Tên sản phẩm','Khối lượng (g)','Số lô','Ngày thu hoạch','Hạn sử dụng','Nguồn'].map(tr),...records.map(r=>[r.time,r.epc,safe(r.productName??''),r.weight.toFixed(2),safe(r.batch??''),r.harvestDate??'',r.expiryDate??'',tr(r.mode==='demo'?'Mô phỏng':'Thiết bị thật')])].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';}
+export function csv(records,tr=s=>s,materials=false){
+ if(materials||records.some(r=>r.tareG!==undefined)){
+  const quote=v=>{let s=String(v??'');if(typeof v==='string'&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+  return '\uFEFF'+[['Thời gian cân ISO','EPC','Tên hộp','Tên vật tư','Mã vật tư','Số lô','Mã màu','Cả hộp (g)','Bì (g)','Tịnh (g)','USB (g)','Lệnh sản xuất','Mã giao dịch cấp','Cấp cả hộp (g)','Tiêu hao (g)','Định mức (g)','Chênh lệch (g)','Chênh lệch (%)','Nguồn'].map(tr),
+    ...records.map(r=>[r.time,r.epc,r.boxName,r.productName,r.materialCode,r.batch,r.colorCode,r.weight,r.tareG,r.tareG==null?'':r.weight-r.tareG,r.usbWeight,r.result?.order,r.result?.issueId,r.result?.grossG,r.result?.usedG,r.result?.targetG,r.result?.varianceG,variancePercent(r.result)?.toFixed(2),tr(r.mode==='demo'?'Mô phỏng':'Thiết bị thật')])
+  ].map(row=>row.map(quote).join(',')).join('\r\n');
+ }
+ const q=s=>'"'+String(s).replaceAll('"','""')+'"',safe=s=>/^[\s]*[=+\-@]/.test(s)?"'"+s:s;return '\uFEFF'+[['Thời gian cân ISO','EPC','Tên sản phẩm','Khối lượng (g)','Số lô','Ngày thu hoạch','Hạn sử dụng','Nguồn'].map(tr),...records.map(r=>[r.time,r.epc,safe(r.productName??''),r.weight.toFixed(2),safe(r.batch??''),r.harvestDate??'',r.expiryDate??'',tr(r.mode==='demo'?'Mô phỏng':'Thiết bị thật')])].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';}

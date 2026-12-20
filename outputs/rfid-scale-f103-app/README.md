@@ -2,7 +2,36 @@
 
 [Cài trên máy mới](../../README.md#tai-du-an) · [Nạp firmware N704-OLED qua USB-C](../../README.md#nap-usb) · [Tệp BIN hiện tại](../../firmware/releases/2026-12-20/N704-OLED/firmware/build/rfid-f103-app.bin)
 
-Ứng dụng chạy cục bộ bằng Chrome, dùng một kết nối USB-C cho cân và RFID. Ưu tiên điều khiển/hiệu chuẩn cân; quản lý kho minh họa ứng dụng theo EPC.
+## Đối soát vật tư tiêu hao
+
+Trạm cân quản lý hạt nhựa màu công nghiệp (Color Masterbatch) theo hộp và lệnh sản xuất. Mỗi hộp có một thẻ UHF. EPC liên kết với bì của hộp, còn thông tin vật tư và lô được lưu theo lần nhập. Ứng dụng chạy cục bộ trên Chrome, hỗ trợ tiếng Việt và tiếng Anh.
+
+### Demo hai hộp
+
+Mở [START_APP.cmd](START_APP.cmd). Nếu app đã mở, tải lại trang trước khi kết nối. Chỉ mở một tab kết nối cân. Để trống mâm khi bật cân và chọn **Kết nối**. Nếu đã có dữ liệu, vào **Cài đặt → Tải bản sao lưu**. Dùng hai EPC khác nhau chưa đăng ký nếu muốn trình diễn từ đầu.
+
+**Giữa hai lượt, nhấc cả hộp ra và đợi app báo sẵn sàng.** Khi cân từng hộp, cất hộp còn lại ngoài vùng đọc. Giữ hộp trên mâm đến khi lưu xong. Chỉ lấy điểm 0 khi mâm trống.
+
+| Bước | Thao tác | Kết quả cần kiểm tra |
+| --- | --- | --- |
+| 1 | Vào **Cân điện tử**, đặt hộp A rỗng gồm nắp, nhãn và thẻ. Chọn **Đăng ký hộp** và kiểm tra tên. Lặp lại với hộp B. | Mỗi EPC có bì riêng. Chưa có vật tư trong kho. |
+| 2 | Cho đậu xanh vào A, đậu đỏ vào B để mô phỏng. Cân từng hộp và chọn **Nhập kho**. Dùng nút điền nhanh Green Masterbatch cho A và Red Masterbatch cho B. | Kiểm tra mã vật tư, mã màu, lô và tịnh trước khi lưu. Các trường điền nhanh đều sửa được. |
+| 3 | Cân lại A, chọn **Cấp phát hộp**, nhập `LSX-001` và định mức `300` g. Xác nhận rồi nhấc hộp ra. | Phiếu lưu số cân lúc cấp. Hộp A tạm rời tồn kho khả dụng. |
+| 4 | Lấy bớt đậu ở ngoài mâm, đậy lại đúng nắp và cân lại A. Chọn **Hoàn trả và đối soát** rồi xác nhận. | App tìm đúng lệnh theo EPC, lưu kết quả và trả lượng còn lại vào kho. Vào **Vật tư**, chọn mã lệnh để xem lại. |
+| 5 | Đặt A lên cân trong một lượt mới rồi đưa thẻ B vào vùng đọc. | Khi nhận cả hai EPC, app khóa giao dịch. Dỡ tải để mở lượt mới. |
+| 6 | Vào **Kiểm kê RFID** và để cả hai thẻ trong vùng đọc. | Hai EPC được đếm một lần mỗi thẻ. Danh sách không dùng khối lượng trên mâm. **Quét lại** bắt đầu phiên đếm mới. |
+
+Còn vật tư thì có thể cấp tiếp hộp A cho lệnh khác. Khi trả hết, hộp vẫn giữ bì để nhập lô mới. Giao dịch cũ thiếu bì vẫn có trong lịch sử và không dùng để tính tiêu hao.
+
+### Đọc kết quả
+
+Ví dụ giả định với bì 150 g, cả hộp trước cấp 1.350 g và sau trả 1.020 g. Tiêu hao bằng 1.350 − 1.020 = **330 g**. Tồn tịnh bằng 1.020 − 150 = **870 g**. Với định mức 300 g, phần vượt là **30 g (+10%)**. Nếu số trả thấp hơn bì hoặc cao hơn số lúc cấp, kiểm tra lại hộp và nắp rồi cân lại.
+
+Trên bản R2 có nhận dạng tạ, [quy tắc hiển thị OLED](../../firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c) có thể đưa 1.020 g về 1.000 g. App ghi theo OLED và lưu riêng số USB. Khi hai số lệch trên 2,5 g, hộp thoại có cảnh báo. Có thể thử quanh 1.380 g trước cấp và 1.050 g sau trả để tránh vùng này. Khi trình diễn, dùng kết quả thực tế.
+
+### Tập bằng mô phỏng
+
+Vào **Cài đặt → Thử ứng dụng bằng mô phỏng → Thử mô phỏng** rồi quay lại **Cân điện tử**. Với kho mô phỏng trống, lần lượt chọn **A rỗng**, **B rỗng**, **Cân A**, **Cân B**, **Cân A**, **Trả A** và xác nhận từng giao dịch. Sau mỗi lần lưu, chọn **Lấy vật ra** và chờ sẵn sàng. Để thử khóa, chọn **Cân A** rồi **Hai thẻ A và B**. Chuyển sang **Kiểm kê RFID** để đếm thẻ.
 
 ## Tắt anten và kiểm thử
 
@@ -14,7 +43,7 @@
 
 Cài Node.js 20 trở lên, nhấp `START_APP.cmd` hoặc chạy `node server.mjs` trong thư mục này. Mở http://127.0.0.1:8766. Trong **Cài đặt → Anten**, chọn các cổng đã gắn anten rồi nhấn **Kết nối**. Mặc định là cổng 4. Bản thử dùng cổng 3 và 4. Để cân trống ít nhất một giây rồi đặt một vật có thẻ.
 
-Khi hiện **OLED · R2**, ô **Khối lượng** lấy trực tiếp nội dung dòng chính OLED từ trường `oled` của firmware. Khi bấm **Lưu lượt cân**, app chốt số OLED cho phiếu nhập. Phiếu xuất dùng lại khối lượng đã nhập. Nếu OLED báo lỗi, đang chờ hoặc gửi số không hợp lệ, app sẽ chặn lưu. Với firmware cũ không gửi trường `oled` hoặc khi mô phỏng, app dùng số hiển thị làm tròn theo bước 5 g.
+Khi hiện **OLED · R2**, ô **Khối lượng** lấy trực tiếp nội dung dòng chính OLED từ trường `oled` của firmware. App chốt riêng số OLED cho từng lần nhập, cấp phát và hoàn trả. Nếu OLED báo lỗi, đang chờ hoặc gửi số không hợp lệ, app sẽ chặn lưu. Với firmware cũ không gửi trường `oled` hoặc khi mô phỏng, app dùng số hiển thị làm tròn theo bước 5 g.
 
 Ví dụ, nếu USB đo 5.942,6 g và OLED hiện 6.000 g theo quy tắc nhận diện tạ R2, kho ghi 6.000 g. **Hiệu chuẩn → Đối chiếu** hiển thị 5.943 g (độ chia 1 g). Dữ liệu kiểm thử giữ độ phân giải gốc. Bản ghi mới và bản sao lưu JSON giữ cả số đo USB (`usbWeight`) và nguồn khối lượng nhập (`weightSource`). Các lượt cũ giữ nguyên khối lượng đã lưu.
 
@@ -37,9 +66,9 @@ App lưu hai lựa chọn trong trình duyệt. Bạn có thể đổi trong lú
 ## Chức năng
 
 - Cân và đọc RFID đồng thời, trừ bì có xác nhận. [Hiệu chuẩn hai điểm](CALIBRATION.md) chỉ dùng với firmware cho phép lưu hệ số.
-- Nhập theo EPC, khối lượng, tên, lô, ngày thu hoạch và hạn dùng; chặn trùng và nhiều thẻ.
-- Tồn kho, biểu đồ tỷ trọng khối lượng, xuất CSV; xuất nguyên vật và in lại phiếu.
-- Sao lưu JSON gồm lịch sử nhập và phiếu xuất. Hỗ trợ lịch sử cũ thiếu metadata; khi kho hỏng, giữ bản thô tại khóa localStorage có hậu tố `-recovery-<uuid>` trước khi phục hồi. Nếu không đủ bộ nhớ, dừng và giữ kho hiện tại.
+- Đăng ký bì theo EPC, nhập vật tư theo mã, màu và lô. Mỗi giao dịch cân chỉ nhận một EPC.
+- Tồn tịnh, kiểm kê RFID nhiều thẻ, đối soát theo lệnh, xuất CSV và in lại phiếu.
+- Sao lưu JSON gồm hồ sơ hộp, lịch sử nhập, cấp phát và hoàn trả. Hỗ trợ lịch sử cũ thiếu metadata; khi kho hỏng, giữ bản thô tại khóa localStorage có hậu tố `-recovery-<uuid>` trước khi phục hồi. Nếu không đủ bộ nhớ, dừng và giữ kho hiện tại.
 - Kho mô phỏng tách khỏi kho thật. Dữ liệu gắn với trình duyệt và origin; không đồng bộ nhiều máy.
 - Thanh bên ghim/tự thu, giao diện co giãn theo cửa sổ.
 
@@ -53,7 +82,7 @@ Từ thư mục app, chạy kiểm thử bằng PowerShell.
 node --test (Get-ChildItem .\tests\*.test.mjs).FullName
 ```
 
-Bản app đồng bộ OLED đạt 172/172 ca Node. Các kết quả dưới đây thuộc những phiên bản trước.
+Bản quản lý vật tư đạt 184/184 ca kiểm thử Node, gồm 12 ca cho nghiệp vụ vật tư và kiểm kê. Cần kiểm tra riêng với cân và hai hộp gắn thẻ thật. Các kết quả dưới đây thuộc những phiên bản trước.
 
 Bản 18/12/2026 đạt 69/69 ca Node. Chạy thêm `./tests/native/run.ps1` trên Windows có GCC để kiểm tra hiệu chuẩn, nút TARE, LED và bố cục OLED. [Kết quả trên board theo phiên bản](HARDWARE_TEST.md).
 
