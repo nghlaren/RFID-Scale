@@ -8,7 +8,7 @@ Cân dùng **STM32F103C8T6**, HX711, OLED và đầu đọc UHF RFID **Nation N7
 
 | Bạn đang dùng thiết bị nào? | Các bước cần làm |
 | --- | --- |
-| Cân đã chạy N704-OLED | [Tải dự án](#tai-du-an) → [Chạy app](#chay-app) → [Chuyển kho nếu cần](#chuyen-kho) |
+| Cân đã chạy N704-OLED có đồng bộ màn hình | [Tải dự án](#tai-du-an) → [Chạy app](#chay-app) → [Chuyển kho nếu cần](#chuyen-kho) |
 | Cân đang chạy bản cũ và đã có bootloader USB | [Tải dự án](#tai-du-an) → [Nạp qua USB-C](#nap-usb) → [Chạy app](#chay-app) |
 | Bo STM32F103C8T6 mới, chưa có bootloader | [Tải dự án](#tai-du-an) → [Cài bootloader bằng ST-Link](#bo-moi) → [Nạp qua USB-C](#nap-usb) → [Chạy app](#chay-app) |
 
@@ -17,13 +17,13 @@ Cân dùng **STM32F103C8T6**, HX711, OLED và đầu đọc UHF RFID **Nation N7
 | Thành phần | Cách hoạt động |
 | --- | --- |
 | OLED | Hiển thị theo bước **5 g**. Dòng trạng thái hiện `ZERO`, `DANG CAN`, `ON DINH`, `NGOAI DAI` hoặc `QUA TAI`. Đã bỏ nhãn E4. |
-| Cân điện tử trên app | Ô **Khối lượng** làm tròn số đo USB đến bội số 5 g gần nhất (**d = 5 g**). Ví dụ, 1.997,3 g hiện thành 1.995 g. Mục Hiệu chuẩn, dữ liệu kiểm thử và bản ghi kho vẫn giữ độ phân giải gốc. |
+| Cân điện tử trên app | Khi hiện **OLED · R2**, ô **Khối lượng** lấy đúng dòng chính từ OLED (**d = 5 g**) trong từng bản tin, gồm cả cảnh báo ngoài dải và quá tải. Mục Hiệu chuẩn, dữ liệu kiểm thử và bản ghi kho vẫn giữ độ phân giải gốc. |
 | Khối lượng qua USB | Trường `weight_g` có một chữ số thập phân. K cố định **−241,400 count/g** cho cân thử. Có thể trừ bì bằng app hoặc nút TARE (PB12). Bản này không ghi K mới qua mục Hiệu chuẩn. |
 | Dải tải | Mục tiêu thiết kế 10 kg. Dải đã thử tới **8,6 kg**. Chưa xác nhận độ chính xác đến 10 kg. |
 | RFID | Bật hoặc tắt toàn bộ đầu đọc từ app, giữ lựa chọn cổng. Khi tắt, cân vẫn gửi dữ liệu qua USB. Khi bật, app giới hạn công suất tối đa 15 dBm mỗi cổng. |
 | App | Sáu mục gồm Cân điện tử, Hiệu chuẩn, Kiểm thử, Sản phẩm, Xuất hàng và Cài đặt. Hỗ trợ giao diện sáng/tối và tiếng Việt/Anh. |
 
-> **Khi đánh giá sai số, hãy dùng số đo USB.** N704-OLED kế thừa [quy tắc nhận diện bộ tạ thử R2](firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c). Chẳng hạn, khi nhận diện mốc 6 kg, OLED có thể hiện 6.000 g cho số đo từ 5.940 đến 6.030 g. App chỉ làm tròn theo bước 5 g nên số trên app có thể khác OLED. Xem số đo trước khi làm tròn ở **Hiệu chuẩn → Đối chiếu**. Bước hiển thị 5 g không bảo đảm sai số ±5 g.
+> **Khi đánh giá sai số, hãy dùng số đo USB.** N704-OLED kế thừa [quy tắc nhận diện bộ tạ thử R2](firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c). Chẳng hạn, khi nhận diện mốc 6 kg, OLED có thể hiện 6.000 g cho số đo từ 5.940 đến 6.030 g. Ô Khối lượng trên app hiển thị cùng số đó. Xem số đo độc lập với quy tắc R2 ở **Hiệu chuẩn → Đối chiếu**. Bước hiển thị 5 g không bảo đảm sai số ±5 g.
 
 <a id="tai-du-an"></a>
 
@@ -55,6 +55,8 @@ Các lệnh bên dưới đều bắt đầu ở **thư mục gốc** chứa REA
 3. Trong **Cài đặt → Đầu đọc N704**, chọn **Tắt anten** nếu chỉ cần cân. Nếu cần đọc thẻ, chọn các cổng đã gắn anten trong tab **Anten**. Mặc định là cổng 4. Có thể chọn trước khi kết nối.
 4. Nhấn **Kết nối**, chọn cổng USB của STM32F103 trong hộp thoại Chrome và cho phép kết nối. Số COM tùy máy. Đợi trạng thái **Đang nhận dữ liệu** và số cân ổn định khi mâm trống.
 5. Đặt một vật lên cân và kiểm tra số đo thay đổi. Khi cần RFID, nhấn **Bật anten** nếu đang tắt. Chờ **Đang quét thẻ**, đưa một thẻ vào vùng đọc và kiểm tra EPC. Khi đổi cổng đang quét, nhấn **Áp dụng anten**.
+
+**Kiểm tra đồng bộ OLED.** Sau khi nâng cấp, nhấn **Ctrl + F5** và kết nối lại. Khi thấy **OLED · R2**, app đang dùng dòng hiển thị do cân gửi. Nếu chỉ thấy **Trực tiếp**, kiểm tra phiên bản firmware. Bản cũ không có trường `oled` và chế độ mô phỏng đều dùng số đo làm tròn theo bước 5 g. Nếu mất tín hiệu, app bỏ số cũ.
 
 App ghi nhớ lựa chọn anten trong trình duyệt. Khi đã kết nối, app đợi bo xác nhận lệnh tắt. Trong lúc tắt anten, các thao tác cần EPC sẽ bị chặn. Để thử giao diện trước khi có cân, chọn **Cài đặt → Thử mô phỏng**.
 
@@ -99,12 +101,12 @@ Chỉ cần cài một lần cho mỗi thư mục dự án. Tùy chọn `--no-us
    firmware\releases\2026-12-20\N704-OLED\firmware\build\rfid-f103-app.bin
    ```
 
-   **Có nhiều tệp trùng tên.** Bản cần nạp dài **44.464 byte**. Tệp trong `outputs\rfid-scale-f103-app\firmware\build` thuộc bản cũ. Không chọn `bootloader.bin` hoặc `bootloader_and_app.bin` trong bộ nạp USB.
+   **Có nhiều tệp trùng tên.** Bản cần nạp dài **44.536 byte**. Tệp trong `outputs\rfid-scale-f103-app\firmware\build` thuộc bản cũ. Không chọn `bootloader.bin` hoặc `bootloader_and_app.bin` trong bộ nạp USB.
 
 4. Cổng COM sẽ tạm biến mất khi bo vào chế độ nạp DFU. Bộ nạp ghi ứng dụng, khởi động lại, vào DFU lần nữa và đọc lại Flash. Chờ đến khi thấy dòng sau, với số COM thực tế của máy.
 
    ```text
-   SUCCESS: all 44464 bytes verified over USB. Board ready on COM…
+   SUCCESS: all 44536 bytes verified over USB. Board ready on COM…
    ```
 
 5. [Kết nối lại app](#chay-app). Kiểm tra số cân cập nhật khi chọn **Tắt anten**, sau đó bật lại nếu cần đọc thẻ.
@@ -120,7 +122,7 @@ $bin = '.\firmware\releases\2026-12-20\N704-OLED\firmware\build\rfid-f103-app.bi
 (Get-FileHash -LiteralPath $bin -Algorithm SHA256).Hash
 ```
 
-Giá trị SHA-256 phải khớp `ca08cc6368143577525612dee56bb93bbeaefa8bb571ed790a79b9ef4e16d5fd`. Nếu tệp khác, dừng lại và kiểm tra bản tải.
+Giá trị SHA-256 phải khớp `ce387ab13d648a462a83b88a9cd2ba22e54ba3ed70930cc6257eb2e68a619ead`. Nếu tệp khác, dừng lại và kiểm tra bản tải.
 
 Nếu không dùng hộp chọn tệp, chạy hai lệnh sau trong cùng cửa sổ sau khi kiểm tra tệp và ngắt COM. Lệnh cuối **bắt đầu nạp ngay**.
 
@@ -153,8 +155,8 @@ Chỉ thực hiện một lần cho **bo trống đúng thiết kế RFID Scale*
 
 ## Kiểm chứng bản hiện tại
 
-- [Firmware N704-OLED](https://github.com/nghlaren/RFID-Scale/commit/8f89e21200bc59bc82a38c460abdaa9858036b6d) đã nạp và đọc lại khớp đủ 44.464 byte. Phát lại 9.192 mẫu ADC cho cùng kết quả ở 31 mốc sau khi bỏ nhãn E4.
-- [App trạm cân](outputs/rfid-scale-f103-app/) đạt 165/165 kiểm thử Node.js. Cả 10 bài mô phỏng đã chạy đến cuối trên Chrome ở chế độ EN. Các phép thử này kiểm tra phần mềm, chưa xác nhận độ chính xác của cân.
+- [Firmware N704-OLED](firmware/releases/2026-12-20/N704-OLED/) đã nạp và đọc lại khớp đủ 44.536 byte. Phát lại 9.192 mẫu ADC cho cùng kết quả ở 31 mốc sau khi thêm trường `oled`.
+- [App trạm cân](outputs/rfid-scale-f103-app/) đạt 168/168 kiểm thử Node.js. Cả 10 bài mô phỏng đã chạy đến cuối trên Chrome ở chế độ EN. Các phép thử này kiểm tra phần mềm, chưa xác nhận độ chính xác của cân.
 
 <details>
 <summary>Chạy kiểm thử và biên dịch lại firmware</summary>

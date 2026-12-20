@@ -14,7 +14,7 @@
 
 Cài Node.js 20 trở lên, nhấp `START_APP.cmd` hoặc chạy `node server.mjs` trong thư mục này. Mở http://127.0.0.1:8766. Trong **Cài đặt → Anten**, chọn các cổng đã gắn anten rồi nhấn **Kết nối**. Mặc định là cổng 4. Bản thử dùng cổng 3 và 4. Để cân trống ít nhất một giây rồi đặt một vật có thẻ.
 
-Ô **Khối lượng** hiển thị theo bước **d = 5 g**, làm tròn từ số đo USB. Mục **Hiệu chuẩn → Đối chiếu**, dữ liệu kiểm thử và giao dịch kho giữ số gốc. App không áp dụng quy tắc nhận diện bộ tạ trên OLED R2. Tải thiết kế 10 kg, đã thử tới 8,6 kg. Nhấn rồi thả PB12 để trừ bì.
+Khi hiện **OLED · R2**, ô **Khối lượng** lấy trực tiếp nội dung dòng chính OLED từ trường `oled` của firmware. Mục **Hiệu chuẩn → Đối chiếu**, dữ liệu kiểm thử và giao dịch kho giữ số đo USB gốc. Với firmware cũ hoặc mô phỏng, app làm tròn số đo theo bước 5 g. Tải thiết kế 10 kg, đã thử tới 8,6 kg. Nhấn rồi thả PB12 để trừ bì.
 
 ## Cập nhật ngày 18/12/2026
 
@@ -49,7 +49,7 @@ Từ thư mục app, chạy kiểm thử bằng PowerShell.
 node --test (Get-ChildItem .\tests\*.test.mjs).FullName
 ```
 
-Bản app hiển thị 5 g đạt 165/165 ca Node. Các kết quả dưới đây thuộc những phiên bản trước.
+Bản app đồng bộ OLED đạt 168/168 ca Node. Các kết quả dưới đây thuộc những phiên bản trước.
 
 Bản 18/12/2026 đạt 69/69 ca Node. Chạy thêm `./tests/native/run.ps1` trên Windows có GCC để kiểm tra hiệu chuẩn, nút TARE, LED và bố cục OLED. [Kết quả trên board theo phiên bản](HARDWARE_TEST.md).
 

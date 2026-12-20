@@ -86,6 +86,7 @@ def check(lib):
         expect(7974, 7990)
         expect(g, expected, 0, state)
         expect(14, 15, 1, locked)
+    print('PASS: USB mirror matches the OLED line on every draw.')
     print('PASS: centred OLED status without E4 label, early acquisition, staged unload, off-grid, TARE, gap, E4 limit and overload.')
 
 

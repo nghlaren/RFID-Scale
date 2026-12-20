@@ -86,15 +86,16 @@
     }
   },
   "data_commit": "0331a02bb7e91f3749876bab8a477ebbb295494b",
-  "variant": "E4-CHECK-5g R2 + N704 switch (MID 5, MID 3 confirmation)",
-  "previous_bin_sha256": "be7e229bb8b8d50897ec3906ece534d1001b916740ab3f0ac48fc05c41177459",
+  "variant": "E4-CHECK-5g R2 + N704 switch + OLED mirror",
+  "previous_bin_sha256": "ca08cc6368143577525612dee56bb93bbeaefa8bb571ed790a79b9ef4e16d5fd",
+  "oled_mirror": "MID 1 oled: main OLED text from this refresh. weight_g remains independent.",
   "firmware": "firmware\\build\\rfid-f103-app.bin",
-  "bytes": 44464,
-  "sha256": "ca08cc6368143577525612dee56bb93bbeaefa8bb571ed790a79b9ef4e16d5fd",
+  "bytes": 44536,
+  "sha256": "ce387ab13d648a462a83b88a9cd2ba22e54ba3ed70930cc6257eb2e68a619ead",
   "build": {
-    "text": 44104,
+    "text": 44176,
     "data": 360,
-    "bss": 12184,
+    "bss": 12240,
     "flash_limit_bytes": 55296
   },
   "hardware_tested": true

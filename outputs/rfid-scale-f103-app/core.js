@@ -1,11 +1,26 @@
 export const SAMPLE_EPC='E28278840000000000901DB7';
 export const SCALE_TTL=500,TAG_TTL=2000,STABLE_MS=800;
-// Only the main indicator uses d = 5 g. Keep the signed USB reading for
-// diagnostics, stability checks and records. Round ties away from zero.
+// Simulations and legacy firmware without an OLED line use a 5 g step.
 export function formatScaleWeight(grams,locale){
   if(!Number.isFinite(grams))return '—';
   const rounded=Math.round(Math.abs(grams)/5)*5;
   return (rounded && grams<0 ? -rounded : rounded).toLocaleString(locale);
+}
+// Display only. The R2 kit-weight rules can differ from weight_g, including
+// after unloading. Never feed the OLED value back into the measurement model.
+export function scaleIndicator(frame,locale){
+  const valid=frame?.valid===1 && frame.status===0 && frame.tare_done===1 && Number.isFinite(frame.weight_g);
+  const line=frame?.oled;
+  if(frame?.status===0 && typeof line==='string'){
+    if(['...','QUA TAI','NGOAI DAI'].includes(line))
+      return {text:line,unit:false,mirror:true};
+    if(valid && /^-?(?:0|[1-9][0-9]{0,3}) g$/.test(line)){
+      const digits=line.slice(0,-2);
+      if(Math.abs(Number(digits))<=8600 && Number(digits)%5===0)
+        return {text:digits,unit:true,mirror:true};
+    }
+  }
+  return {text:formatScaleWeight(valid?frame.weight_g:null,locale),unit:true,mirror:false};
 }
 export function parseScale(line){
  const x=JSON.parse(line);

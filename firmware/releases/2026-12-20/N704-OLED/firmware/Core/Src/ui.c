@@ -95,6 +95,11 @@ static void drawStats(void)
 }
 
 static uint8_t oledOk = 0;
+/* The display filter is stateful. Format it once, then reuse the same
+ * string for the screen and the following MID 1 packet. Only fixed ASCII
+ * status labels and signed numbers with " g" can reach this buffer. */
+static char mainText[16];
+const char *UI_MainText(void) { return mainText; }
 
 void UI_Init(void)
 {
@@ -104,6 +109,7 @@ void UI_Init(void)
 
 void UI_Draw(void)
 {
+  mainText[0] = 0;
   if (!oledOk) return;                 // khong co OLED thi bo qua, chuong trinh can van chay
   char buf[32];
 
@@ -140,25 +146,28 @@ void UI_Draw(void)
 
   if (!Scale_WindowFull() || Scale_IsTaring()) {
     CheckDisplay_Reset();
-    unsigned width = drawRun("...",0,0,1,0);
-    drawRun("...",(SSD1306_WIDTH-width)/2,15,1,1);
+    strcpy(mainText,"...");
+    unsigned width = drawRun(mainText,0,0,1,0);
+    drawRun(mainText,(SSD1306_WIDTH-width)/2,15,1,1);
   } else {
     float g = Scale_GetGram();
     if (g <= MAX_G && (fabsf(g)>8600.0f || fabsf(g-E4_Correction())>8600.0f)) {
       CheckDisplay_Reset();
-      centerText(23,"NGOAI DAI");
+      strcpy(mainText,"NGOAI DAI");
+      centerText(23,mainText);
     } else if (g > MAX_G) {
       CheckDisplay_Reset();
-      centerText(23, "QUA TAI");
+      strcpy(mainText,"QUA TAI");
+      centerText(23,mainText);
     } else {
 #if SHOW_01G
-      fmtTenth(buf, sizeof buf, g, " g");
+      fmtTenth(mainText, sizeof mainText, g, " g");
 #else
-      fmtRoundD(buf, sizeof buf, CheckDisplay_Grams(g, Scale_GetPP()));
+      fmtRoundD(mainText, sizeof mainText, CheckDisplay_Grams(g, Scale_GetPP()));
 #endif
-      unsigned width = drawRun(buf,0,0,1,0);
-      if (width <= SSD1306_WIDTH) drawRun(buf,(SSD1306_WIDTH-width)/2,18,1,1);
-      else centerText(23,buf);
+      unsigned width = drawRun(mainText,0,0,1,0);
+      if (width <= SSD1306_WIDTH) drawRun(mainText,(SSD1306_WIDTH-width)/2,18,1,1);
+      else centerText(23,mainText);
     }
   }
   for (unsigned x=0; x<SSD1306_WIDTH; ++x) SSD1306_DrawPixel(x,46,1);

@@ -245,3 +245,4 @@ fieldset.rf-field{margin:0;border:0;padding:0}
 .rf-master small { font-size:13px; margin-top:3px }
 .rf-master > div { flex:1 1 160px }
 .rf-master .button { width:auto; white-space:nowrap }
+#weight.oled-alert { font-size:clamp(1.5rem, 5vw, 2.25rem); letter-spacing:0; }

@@ -8,6 +8,7 @@
 #include "usb_device.h"
 #include "nation_bridge.h"
 #include "scale.h"
+#include "ui.h"
 #include "e4.h"
 #include "scale_trace.h"
 #include "calibration.h"
@@ -23,7 +24,9 @@ static uint8_t rxQueue[512], hostTx[64];
 static volatile uint16_t rxLength;
 static uint32_t sampleCount, sampleAt, tareSequence;
 static uint8_t tareRequested;
-static char pendingTelemetry[320];
+/* Largest payload + 9 bytes of framing fits the 384-byte CDC TX buffer. */
+#define APP_PAYLOAD_MAX 360U
+static char pendingTelemetry[APP_PAYLOAD_MAX];
 static uint16_t telemetrySize;
 static char pendingCalibration[320];
 static uint16_t calibrationSize;
@@ -60,8 +63,8 @@ void App_Receive(const uint8_t *data, uint16_t size)
 }
 uint8_t App_Send(uint8_t mid, const uint8_t *data, uint16_t size)
 {
-  if(size>320)return 0;
-  uint8_t packet[329]={0x5a,0,1,15,0,0,0};
+  if(size>APP_PAYLOAD_MAX)return 0;
+  uint8_t packet[APP_PAYLOAD_MAX+9U]={0x5a,0,1,15,0,0,0};
   packet[4]=mid;packet[5]=size>>8;packet[6]=size;
   memcpy(packet+7,data,size);
   uint16_t crc=crc16(packet+1,size+6);
@@ -132,21 +135,21 @@ void App_Publish(int32_t raw,float grams,uint8_t stable,uint8_t taring)
 {
   uint32_t tick=HAL_GetTick();
   uint8_t valid=sampleCount && tick-sampleAt<=500 && Scale_WindowFull() && !taring && !Cal_Busy() && isfinite(grams) && fabsf(grams)<100000 && fabsf(grams)<=8600.0f && fabsf(grams-E4_Correction())<=8600.0f;
-  char weight[24]="null",json[320];
+  char weight[24]="null",json[APP_PAYLOAD_MAX];
   if(sampleCount && tick-sampleAt<=500 && Scale_WindowFull() && !taring && isfinite(grams) && fabsf(grams)<100000){int32_t dg=(int32_t)lroundf(grams*10);uint32_t mag=dg<0?(uint32_t)-dg:(uint32_t)dg;
     snprintf(weight,sizeof(weight),"%s%lu.%lu",dg<0?"-":"",(unsigned long)(mag/10),(unsigned long)(mag%10));}
   /* MID 1 live in tenths, OLED in 5 g. While stable and valid, tg is the held
    * mass in mg and tm is its ADC tick in ms. Zero placeholders otherwise.
    * A zero lock duration means no completed load transition since boot.
-   * Keep MID 1 under 320 bytes even with all counters at UINT32_MAX. */
+   * oled mirrors the main line drawn just before USB_ScalePublish. */
   float pp=Scale_GetPP();
   long ppDg=Scale_WindowFull() && !taring && isfinite(pp) && pp>=0 && pp<100000000.0f
       ? lroundf(pp*10.0f) : -1L;
   unsigned long lockDs=(unsigned long)lroundf((Scale_GetTlockMs()/1000.0f)*10.0f);
-  int n=snprintf(json,sizeof(json),"{\"protocol\":1,\"weight_g\":%s,\"raw\":%ld,\"stable\":%u,\"valid\":%u,\"tare_done\":%u,\"status\":%d,\"sample\":%lu,\"ms\":%lu,\"tare_supported\":1,\"tare_seq\":%lu,\"cal_supported\":0,\"cal_state\":%u,\"cal_revision\":%lu,\"pp_dg\":%ld,\"lock_ds\":%lu,\"fs_hz\":%u,\"e3\":4,\"b_dg\":%ld,\"tg\":%ld,\"tm\":%lu}",
+  int n=snprintf(json,sizeof(json),"{\"protocol\":1,\"weight_g\":%s,\"raw\":%ld,\"stable\":%u,\"valid\":%u,\"tare_done\":%u,\"status\":%d,\"sample\":%lu,\"ms\":%lu,\"tare_supported\":1,\"tare_seq\":%lu,\"cal_supported\":0,\"cal_state\":%u,\"cal_revision\":%lu,\"pp_dg\":%ld,\"lock_ds\":%lu,\"fs_hz\":%u,\"e3\":4,\"b_dg\":%ld,\"tg\":%ld,\"tm\":%lu,\"oled\":\"%s\"}",
     weight,(long)raw,valid?stable:0,valid,!taring,(sampleCount&&tick-sampleAt<=500)?0:-1,(unsigned long)sampleCount,(unsigned long)tick,(unsigned long)tareSequence,Cal_State(),(unsigned long)Cal_Revision(),ppDg,lockDs,(unsigned)Scale_GetFs(),(long)lroundf(E4_Correction()*10),
     valid && stable ? (long)lroundf(E4_Held()*1000.0f) : 0L,
-    valid && stable ? (unsigned long)E4_HeldAt() : 0UL);
+    valid && stable ? (unsigned long)E4_HeldAt() : 0UL,UI_MainText());
   if(n>0 && (unsigned)n<sizeof(json)){memcpy(pendingTelemetry,json,n);telemetrySize=(uint16_t)n;}
   n=snprintf(pendingCalibration,sizeof(pendingCalibration),"{\"state\":%u,\"error\":%u,\"saved\":%u,\"reference_dg\":%lu,\"factor_milli\":%ld,\"candidate_milli\":%ld,\"progress\":%lu,\"revision\":%lu,\"request\":%lu,\"result\":%u,\"buttons\":%u,\"rf_allowed\":%u,\"rf_request\":%lu,\"rf_active\":%u}",
     Cal_State(),Cal_Error(),Cal_HasSaved(),(unsigned long)Cal_ReferenceDG(),(long)lroundf(Cal_Factor()*1000),(long)lroundf(Cal_Candidate()*1000),(unsigned long)Cal_Progress(),(unsigned long)Cal_Revision(),(unsigned long)calRequest,calResult,0U,(unsigned)Nation_Allowed(),(unsigned long)rfRequest,(unsigned)Nation_Active());

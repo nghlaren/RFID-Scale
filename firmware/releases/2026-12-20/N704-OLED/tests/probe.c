@@ -67,5 +67,12 @@ int probe(float g, float pp, unsigned state)
     flags = state;
     result = INT_MIN;
     UI_Draw();
+    /* Verify the USB source against the independently intercepted rendering. */
+    char expected[24];
+    if (result == INT_MIN) strcpy(expected,"...");
+    else if (result == INT_MAX) strcpy(expected,"NGOAI DAI");
+    else if (result == INT_MAX-1) strcpy(expected,"QUA TAI");
+    else snprintf(expected,sizeof expected,"%d g",result);
+    assert(!strcmp(UI_MainText(),expected));
     return result;
 }
