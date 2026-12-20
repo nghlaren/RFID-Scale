@@ -1,6 +1,6 @@
 # App trạm cân STM32F103
 
-[Firmware thử nghiệm E4 cho STM32F103](../../firmware/releases/2026-12-20/E4/) · OLED 0,1 g, K cố định, giới hạn thử 8,6 kg. Bản này được lưu riêng với firmware mặc định của app.
+[Cài trên máy mới](../../README.md#tai-du-an) · [Nạp firmware N704-OLED qua USB-C](../../README.md#nap-usb) · [Tệp BIN hiện tại](../../firmware/releases/2026-12-20/N704-OLED/firmware/build/rfid-f103-app.bin)
 
 Ứng dụng chạy cục bộ bằng Chrome, dùng một kết nối USB-C cho cân và RFID. Ưu tiên điều khiển/hiệu chuẩn cân; quản lý kho minh họa ứng dụng theo EPC.
 
@@ -14,7 +14,7 @@
 
 Cài Node.js 20 trở lên, nhấp `START_APP.cmd` hoặc chạy `node server.mjs` trong thư mục này. Mở http://127.0.0.1:8766. Trong **Cài đặt → Anten**, chọn các cổng đã gắn anten rồi nhấn **Kết nối**. Mặc định là cổng 4. Bản thử dùng cổng 3 và 4. Để cân trống ít nhất một giây rồi đặt một vật có thẻ.
 
-Với firmware hiệu chuẩn cũ, cân và OLED giữ bước hiển thị 0,1 g để hiệu chỉnh. Tải thiết kế tối đa 10 kg; chưa kiểm chứng độ chính xác toàn dải. [Hiệu chuẩn](CALIBRATION.md) chỉ thực hiện trên app. Nhấn hoặc giữ PB12 rồi thả để trừ bì. NRST chỉ reset.
+Ô **Khối lượng** hiển thị theo bước **d = 5 g**, làm tròn từ số đo USB. Mục **Hiệu chuẩn → Đối chiếu**, dữ liệu kiểm thử và giao dịch kho giữ số gốc. App không áp dụng quy tắc nhận diện bộ tạ trên OLED R2. Tải thiết kế 10 kg, đã thử tới 8,6 kg. Nhấn rồi thả PB12 để trừ bì.
 
 ## Cập nhật ngày 18/12/2026
 
@@ -32,7 +32,7 @@ App lưu hai lựa chọn trong trình duyệt. Bạn có thể đổi trong lú
 
 ## Chức năng
 
-- Cân/RFID đồng thời; trừ bì có xác nhận; hiệu chuẩn hai điểm và lưu hệ số vào Flash.
+- Cân và đọc RFID đồng thời, trừ bì có xác nhận. [Hiệu chuẩn hai điểm](CALIBRATION.md) chỉ dùng với firmware cho phép lưu hệ số.
 - Nhập theo EPC, khối lượng, tên, lô, ngày thu hoạch và hạn dùng; chặn trùng và nhiều thẻ.
 - Tồn kho, biểu đồ tỷ trọng khối lượng, xuất CSV; xuất nguyên vật và in lại phiếu.
 - Sao lưu JSON gồm lịch sử nhập và phiếu xuất. Hỗ trợ lịch sử cũ thiếu metadata; khi kho hỏng, giữ bản thô tại khóa localStorage có hậu tố `-recovery-<uuid>` trước khi phục hồi. Nếu không đủ bộ nhớ, dừng và giữ kho hiện tại.
@@ -41,21 +41,15 @@ App lưu hai lựa chọn trong trình duyệt. Bạn có thể đổi trong lú
 
 ## Firmware và kiểm thử
 
-Bản ứng dụng đã kiểm tra nằm tại `firmware/build/rfid-f103-app.bin`. Giữ bootloader có sẵn; ứng dụng tại 0x08002000, vùng 54 KiB; 2 KiB cuối Flash dành cho hiệu chuẩn.
+Chạy `NAP_FIRMWARE.cmd` sau khi [cài thư viện và ngắt COM](../../README.md#nap-usb). Chọn BIN từ thư mục `firmware/releases/2026-12-20/N704-OLED/firmware/build` ở gốc repo. Tệp trùng tên trong `firmware/build` của app là bản cũ ngày 18/12. Xem [cách biên dịch N704-OLED](../../firmware/releases/2026-12-20/N704-OLED/README.md).
 
-Cài Python 3 và phụ thuộc bộ nạp trước khi dùng `NAP_FIRMWARE.cmd`:
+Từ thư mục app, chạy kiểm thử bằng PowerShell.
 
-```sh
-python -m pip install --target firmware/USB_Update/deps -r firmware/USB_Update/requirements.txt
+```powershell
+node --test (Get-ChildItem .\tests\*.test.mjs).FullName
 ```
 
-Ngắt app/Nextwaves trước khi nạp. Chọn file BIN ở trên; chờ SUCCESS và kiểm tra đọc lại Flash. Nếu cần vào DFU: giữ TARE, nhấn/thả RESET rồi thả TARE. Máy cần driver WinUSB tương ứng.
-
-Build source bằng GNU Arm GCC: đặt ARM_GCC_BIN tới thư mục chứa arm-none-eabi-gcc, rồi chạy `python firmware/build.py`. Build không tự nạp board. Bản này dùng build.py; các cấu hình IDE cũ cần đối chiếu linker trước khi dùng.
-
-```sh
-node --test tests/*.test.mjs
-```
+Bản app hiển thị 5 g đạt 165/165 ca Node. Các kết quả dưới đây thuộc những phiên bản trước.
 
 Bản 18/12/2026 đạt 69/69 ca Node. Chạy thêm `./tests/native/run.ps1` trên Windows có GCC để kiểm tra hiệu chuẩn, nút TARE, LED và bố cục OLED. [Kết quả trên board theo phiên bản](HARDWARE_TEST.md).
 

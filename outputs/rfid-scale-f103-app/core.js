@@ -1,5 +1,12 @@
 export const SAMPLE_EPC='E28278840000000000901DB7';
 export const SCALE_TTL=500,TAG_TTL=2000,STABLE_MS=800;
+// Only the main indicator uses d = 5 g. Keep the signed USB reading for
+// diagnostics, stability checks and records. Round ties away from zero.
+export function formatScaleWeight(grams,locale){
+  if(!Number.isFinite(grams))return '—';
+  const rounded=Math.round(Math.abs(grams)/5)*5;
+  return (rounded && grams<0 ? -rounded : rounded).toLocaleString(locale);
+}
 export function parseScale(line){
  const x=JSON.parse(line);
  if(!x||typeof x!=='object'||![0,1].includes(x.valid)||![0,1].includes(x.stable)||![0,1].includes(x.tare_done)||![-1,0,1].includes(x.status))throw Error('Trạng thái cân không đúng định dạng');
