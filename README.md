@@ -17,13 +17,13 @@ Cân dùng **STM32F103C8T6**, HX711, OLED và đầu đọc UHF RFID **Nation N7
 | Thành phần | Cách hoạt động |
 | --- | --- |
 | OLED | Hiển thị theo bước **5 g**. Dòng trạng thái hiện `ZERO`, `DANG CAN`, `ON DINH`, `NGOAI DAI` hoặc `QUA TAI`. Đã bỏ nhãn E4. |
-| Cân điện tử trên app | Khi hiện **OLED · R2**, ô **Khối lượng** lấy đúng dòng chính từ OLED (**d = 5 g**) trong từng bản tin, gồm cả cảnh báo ngoài dải và quá tải. Mục Hiệu chuẩn, dữ liệu kiểm thử và bản ghi kho vẫn giữ độ phân giải gốc. |
+| Cân điện tử trên app | Khi hiện **OLED · R2**, ô **Khối lượng** lấy đúng dòng chính từ OLED (**d = 5 g**) trong từng bản tin, gồm cả cảnh báo ngoài dải và quá tải. Khi bấm **Lưu lượt cân**, app chốt khối lượng nhập kho theo số OLED và lưu riêng số đo USB gốc. |
 | Khối lượng qua USB | Trường `weight_g` có một chữ số thập phân. K cố định **−241,400 count/g** cho cân thử. Có thể trừ bì bằng app hoặc nút TARE (PB12). Bản này không ghi K mới qua mục Hiệu chuẩn. |
 | Dải tải | Mục tiêu thiết kế 10 kg. Dải đã thử tới **8,6 kg**. Chưa xác nhận độ chính xác đến 10 kg. |
 | RFID | Bật hoặc tắt toàn bộ đầu đọc từ app, giữ lựa chọn cổng. Khi tắt, cân vẫn gửi dữ liệu qua USB. Khi bật, app giới hạn công suất tối đa 15 dBm mỗi cổng. |
 | App | Sáu mục gồm Cân điện tử, Hiệu chuẩn, Kiểm thử, Sản phẩm, Xuất hàng và Cài đặt. Hỗ trợ giao diện sáng/tối và tiếng Việt/Anh. |
 
-> **Khi đánh giá sai số, hãy dùng số đo USB.** N704-OLED kế thừa [quy tắc nhận diện bộ tạ thử R2](firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c). Chẳng hạn, khi nhận diện mốc 6 kg, OLED có thể hiện 6.000 g cho số đo từ 5.940 đến 6.030 g. Ô Khối lượng trên app hiển thị cùng số đó. Xem số đo độc lập với quy tắc R2 ở **Hiệu chuẩn → Đối chiếu**. Bước hiển thị 5 g không bảo đảm sai số ±5 g.
+> **Khi đánh giá sai số, hãy dùng số đo USB.** N704-OLED kế thừa [quy tắc nhận diện bộ tạ thử R2](firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c). Chẳng hạn, khi nhận diện mốc 6 kg, OLED có thể hiện 6.000 g cho số đo từ 5.940 đến 6.030 g. Khi đó, app ghi vào kho 6.000 g. **Hiệu chuẩn → Đối chiếu** hiển thị số đo USB làm tròn đến 1 g. Dữ liệu kiểm thử vẫn giữ độ phân giải gốc. Bước hiển thị 5 g không bảo đảm sai số ±5 g.
 
 <a id="tai-du-an"></a>
 
@@ -156,7 +156,7 @@ Chỉ thực hiện một lần cho **bo trống đúng thiết kế RFID Scale*
 ## Kiểm chứng bản hiện tại
 
 - [Firmware N704-OLED](firmware/releases/2026-12-20/N704-OLED/) đã nạp và đọc lại khớp đủ 44.536 byte. Phát lại 9.192 mẫu ADC cho cùng kết quả ở 31 mốc sau khi thêm trường `oled`.
-- [App trạm cân](outputs/rfid-scale-f103-app/) đạt 168/168 kiểm thử Node.js. Cả 10 bài mô phỏng đã chạy đến cuối trên Chrome ở chế độ EN. Các phép thử này kiểm tra phần mềm, chưa xác nhận độ chính xác của cân.
+- [App trạm cân](outputs/rfid-scale-f103-app/) đạt 172/172 kiểm thử Node.js. Cả 10 bài mô phỏng đã chạy đến cuối trên Chrome ở chế độ EN. Các phép thử này kiểm tra phần mềm, chưa xác nhận độ chính xác của cân.
 
 <details>
 <summary>Chạy kiểm thử và biên dịch lại firmware</summary>

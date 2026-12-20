@@ -1,24 +1,31 @@
 export const SAMPLE_EPC='E28278840000000000901DB7';
 export const SCALE_TTL=500,TAG_TTL=2000,STABLE_MS=800;
-// Simulations and legacy firmware without an OLED line use a 5 g step.
-export function formatScaleWeight(grams,locale){
-  if(!Number.isFinite(grams))return '—';
-  const rounded=Math.round(Math.abs(grams)/5)*5;
-  return (rounded && grams<0 ? -rounded : rounded).toLocaleString(locale);
+// Round ties away from zero, including negative values after taring.
+function roundGrams(grams,step){
+  const magnitude=Math.round(Math.abs(grams)/step)*step;
+  return magnitude && grams<0 ? -magnitude : magnitude;
 }
-// Display only. The R2 kit-weight rules can differ from weight_g, including
-// after unloading. Never feed the OLED value back into the measurement model.
+export function formatReferenceWeight(grams,locale){
+  return Number.isFinite(grams)?roundGrams(grams,1).toLocaleString(locale):'—';
+}
+export function formatScaleWeight(grams,locale){
+  return Number.isFinite(grams)?roundGrams(grams,5).toLocaleString(locale):'—';
+}
+// Read the ASCII firmware field, never parse the localised DOM. Only a
+// missing field indicates legacy firmware or simulation.
+function oledGrams(line){
+  if(typeof line!=='string'||!/^-?(?:0|[1-9][0-9]{0,3}) g$/.test(line))return null;
+  const value=Number(line.slice(0,-2));
+  return Math.abs(value)<=8600 && value%5===0 ? value : null;
+}
 export function scaleIndicator(frame,locale){
   const valid=frame?.valid===1 && frame.status===0 && frame.tare_done===1 && Number.isFinite(frame.weight_g);
   const line=frame?.oled;
   if(frame?.status===0 && typeof line==='string'){
     if(['...','QUA TAI','NGOAI DAI'].includes(line))
       return {text:line,unit:false,mirror:true};
-    if(valid && /^-?(?:0|[1-9][0-9]{0,3}) g$/.test(line)){
-      const digits=line.slice(0,-2);
-      if(Math.abs(Number(digits))<=8600 && Number(digits)%5===0)
-        return {text:digits,unit:true,mirror:true};
-    }
+    if(valid && oledGrams(line)!==null)
+      return {text:line.slice(0,-2),unit:true,mirror:true};
   }
   return {text:formatScaleWeight(valid?frame.weight_g:null,locale),unit:true,mirror:false};
 }
@@ -78,7 +85,13 @@ export class WeighSession{
   const tags=[...this.tags.values()].filter(t=>now-t.last<=TAG_TTL);
   if(tags.length!==1||tags[0].count<2)return {ok:false,reason:'Đang chờ một thẻ RFID được đọc lại',tone:'warn'};
   if(x.weight_g<this.threshold||!x.stable||this.steadyAt===null||now-this.steadyAt<STABLE_MS)return {ok:false,reason:'Đang chờ khối lượng ổn định',tone:'warn'};
-  return {ok:true,reason:'Ổn định · có thể lưu bản ghi',tone:'good',epc:tags[0].epc,weight:x.weight_g};
+  // Keep stability and overload checks on the original USB samples. Capture
+  // the inventory amount and its source together from this same frame.
+  const mirrored=Object.hasOwn(x,'oled');
+  const weight=mirrored?oledGrams(x.oled):roundGrams(x.weight_g,5);
+  if(!Number.isFinite(weight)||weight<=0)return {ok:false,reason:'Chờ khối lượng OLED hợp lệ để nhập kho',tone:'warn'};
+  return {ok:true,reason:'Ổn định · có thể lưu bản ghi',tone:'good',epc:tags[0].epc,
+    weight,usbWeight:x.weight_g,weightSource:mirrored?'oled':'display-5g'};
  }
 }
 export function validateProductName(value){const name=String(value??'').trim();if(!name||name.length>120||/[\u0000-\u001f\u007f]/.test(name))throw Error('Nhập tên sản phẩm từ 1 đến 120 ký tự.');return name;}

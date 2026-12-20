@@ -6,7 +6,7 @@ import {renderStockComposition} from './stock-chart.js';
 import {CAL,calBusyState,calibrationStep,calibrationErrors,referenceDG} from './calibration.js';
 import {F103Device} from './device.js';
 import {TareRequest,supportsTare,TARE_COMMAND} from './tare.js';
-import {WeighSession,LineDecoder,parseScale,scaleIndicator,csv,SAMPLE_EPC,SCALE_TTL,validateMetadata,inventoryIndex,inventoryMessage} from './core.js';
+import {WeighSession,LineDecoder,parseScale,scaleIndicator,formatReferenceWeight,csv,SAMPLE_EPC,SCALE_TTL,validateMetadata,inventoryIndex,inventoryMessage} from './core.js';
 import {warehouseKey,readWarehouse,stockIndex,addStock,dispatchStock,transactWarehouse} from './warehouse.js';
 import {radioControls} from './radio-panel.js';
 const $=id=>document.getElementById(id),model=new WeighSession();
@@ -17,7 +17,7 @@ let pendingEntry=null,storedEPCs=new Map(),recentRFID=new Map(),lastInventoryNot
 const tareRequest=new TareRequest();let latestScale=null,latestScaleAt=-Infinity,demoZero=0,demoTareUntil=0,demoTareSeq=0;
 let calibration=null,calAt=-Infinity,calPending=false,calMessage='',demoCalTimer=null;
 const displayDate=s=>s?s.split('-').reverse().join('/'):'—';
-const now=()=>performance.now(),fmt=n=>n.toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2});
+const now=()=>performance.now(),fmt=n=>n.toLocaleString(locale(),{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 function setText(id,value){if($(id).textContent!==value)$(id).textContent=value;}
 let currentNotice = '', lastBackup = null;
 const messageText = value => typeof value === 'function' ? value() : tr(value);
@@ -127,9 +127,11 @@ async function toggleScaleConnection(knownPort){
 $('save').addEventListener('click',()=>{
  const s=model.state(now(),rfidOnline());if(calBusy()||calPending||!s.ok||storageBroken||pendingEntry||pendingDispatch||saving||stock.has(s.epc)){render();return;}
  if(records.length>=5000){notice(()=>tr('Đã đạt 5.000 bản ghi. Xuất CSV trước khi tiếp tục.'),'error');return;}
- pendingEntry={id:crypto.randomUUID(),time:new Date().toISOString(),epc:s.epc,weight:Number(s.weight.toFixed(2)),mode,seq:model.seq};
+ pendingEntry={id:crypto.randomUUID(),time:new Date().toISOString(),epc:s.epc,weight:s.weight,usbWeight:s.usbWeight,weightSource:s.weightSource,mode,seq:model.seq};
  model.saved=true;$('entryForm').reset();$('expiryDate').removeAttribute('min');$('entryError').textContent='';
- $('entryEpc').textContent=pendingEntry.epc;$('entryWeight').textContent=fmt(pendingEntry.weight)+' g';
+ $('entryEpc').textContent=pendingEntry.epc;$('entryWeight').textContent=(s.weightSource==='oled'?String(s.weight):fmt(s.weight))+' g';
+ $('entrySource').hidden=s.weightSource!=='oled';
+ $('entrySource').textContent=s.weightSource==='oled'?tr('Nhập theo OLED · Số đo USB gốc')+' '+s.usbWeight.toLocaleString(locale(),{minimumFractionDigits:1,maximumFractionDigits:1})+' g':'';
  $('productName').value=storedEPCs.get(s.epc)?.productName??'';$('entryDialog').showModal();$('productName').focus();render();
 });
 function cancelEntry(){if(saving)return;if(pendingEntry&&pendingEntry.mode===mode&&pendingEntry.seq===model.seq&&model.active)model.saved=false;pendingEntry=null;$('entryDialog').close();render();}
@@ -308,7 +310,7 @@ function renderCalibration(){
  $('calCandidate').textContent=fresh&&c.candidate_milli?(c.candidate_milli/1000).toLocaleString(locale(),{minimumFractionDigits:3})+' count/g':'—';
  $('calReference').textContent=fresh?(c.reference_dg/10).toLocaleString(locale(),{minimumFractionDigits:1})+' g':'—';
  const weightFresh=now()-latestScaleAt<=SCALE_TTL&&latestScale?.status===0;
- $('calReading').textContent=weightFresh&&Number.isFinite(latestScale?.weight_g)?latestScale.weight_g.toLocaleString(locale(),{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
+ $('calReading').textContent=formatReferenceWeight(weightFresh?latestScale?.weight_g:null,locale());
  $('calRaw').textContent=weightFresh&&Number.isFinite(latestScale?.raw)?latestScale.raw.toLocaleString(locale()):'—';
  for(const [id,active] of [['calStepZero',state===1||state===2],['calStepLoad',state===3||state===4],['calStepSave',state===5||state===6]]){$(id).classList.toggle('current',active);if(active)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');}
  if(busy||calPending){$('confirmEntry').disabled=true;$('confirmDispatch').disabled=true;}else if(!saving){$('confirmEntry').disabled=false;$('confirmDispatch').disabled=false;}
