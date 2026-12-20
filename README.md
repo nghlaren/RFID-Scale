@@ -61,11 +61,19 @@ Các lệnh bên dưới đều bắt đầu ở **thư mục gốc** chứa REA
 
 App ghi nhớ lựa chọn anten trong trình duyệt. Khi đã kết nối, app đợi bo xác nhận lệnh tắt. Trong lúc tắt anten, các thao tác cần EPC sẽ bị chặn. Để thử giao diện trước khi có cân, chọn **Cài đặt → Thử mô phỏng**.
 
+### Quản lý vật tư trên app
+
+Ví dụ mô phỏng với hai hộp Green và Red Masterbatch. Sau khi hoàn trả hộp A, app ghi nhận tiêu hao **330 g** và tồn kho **1.870 g**.
+
+![Tổng quan vật tư và tồn kho sau khi hoàn trả hộp A](docs/images/app/ton-kho.png)
+
+[Xem ảnh từng bước](docs/images/README.md) · [Thử kịch bản hai hộp](outputs/rfid-scale-f103-app/README.md#demo-hai-hộp)
+
 ### Kiểm thử và vận hành
 
 - Mở **Kiểm thử** để chọn một trong 10 bài đã có dữ liệu lịch sử. Chọn **Tập bằng mô phỏng** để xem trình tự. Đổi **VN / EN** ngay trong phiên để dịch hướng dẫn, trạng thái và bảng kết quả. Dữ liệu đã lưu và nội dung tệp Excel giữ nguyên.
 - Bài **QT-01** yêu cầu ghi K nên chỉ chạy mô phỏng với N704-OLED. Bài **GĐ2-04** cần bật quét RFID trước khi bắt đầu.
-- Khi nhập kho, app chờ cân ổn định và đọc lại một EPC duy nhất. App chặn nhiều thẻ và nhập trùng. Mục Sản phẩm và Xuất hàng hỗ trợ theo dõi lô, hạn dùng, in phiếu và xuất CSV.
+- Khi nhập bằng cân, app yêu cầu cân ổn định và đúng một EPC. Với lô chưa chia vào hộp, chọn **Vật tư → Nhập kho → Nhập số liệu** để nhập theo kg hoặc g.
 
 <a id="chuyen-kho"></a>
 
@@ -290,4 +298,4 @@ Firmware STM32F407VE trước đây còn trong [lịch sử Git trước lần c
 - [`docs/00_requirements.md`](docs/00_requirements.md): mục tiêu và yêu cầu thiết kế.
 - [`docs/01_block_diagram.md`](docs/01_block_diagram.md): sơ đồ khối.
 - [`docs/03b_tich_hop_Nation_15dBm.md`](docs/03b_tich_hop_Nation_15dBm.md): giao tiếp Nation và thiết kế nguồn ở 15 dBm.
-- [`docs/images/`](docs/images/): ảnh thực tế của cân, PCB và quá trình thử nghiệm.
+- [`docs/images/`](docs/images/): ảnh giao diện quản lý vật tư, kiểm kê RFID và màn hình OLED.

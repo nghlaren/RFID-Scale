@@ -6,6 +6,8 @@
 
 Trạm cân quản lý hạt nhựa màu công nghiệp (Color Masterbatch) theo hộp và lệnh sản xuất. Mỗi hộp có một thẻ UHF. EPC liên kết với bì của hộp, còn thông tin vật tư và lô được lưu theo lần nhập. Ứng dụng chạy cục bộ trên Chrome, hỗ trợ tiếng Việt và tiếng Anh.
 
+[Xem bộ ảnh mô phỏng trên Chrome](../../docs/images/README.md)
+
 ### Demo hai hộp
 
 Mở [START_APP.cmd](START_APP.cmd). Nếu app đã mở, tải lại trang trước khi kết nối. Chỉ mở một tab kết nối cân. Để trống mâm khi bật cân và chọn **Kết nối**. Nếu đã có dữ liệu, vào **Cài đặt → Tải bản sao lưu**. Dùng hai EPC khác nhau chưa đăng ký nếu muốn trình diễn từ đầu.
@@ -23,6 +25,8 @@ Mở [START_APP.cmd](START_APP.cmd). Nếu app đã mở, tải lại trang trư
 
 Còn vật tư thì có thể cấp tiếp hộp A cho lệnh khác. Khi trả hết, hộp vẫn giữ bì để nhập lô mới. Giao dịch cũ thiếu bì vẫn có trong lịch sử và không dùng để tính tiêu hao.
 
+![Mô phỏng cân hộp A trước cấp phát, bì 150 g và tịnh 1.200 g](../../docs/images/app/can-rfid.png)
+
 ### Theo dõi vật tư và kiểm kê
 
 - **Vật tư → Nhập kho → Cân với RFID** mở màn hình cân hoặc mở thẳng phiếu nhập khi đã nhận đúng một hộp đủ điều kiện.
@@ -33,11 +37,15 @@ Còn vật tư thì có thể cấp tiếp hộp A cho lệnh khác. Khi trả h
 - Khi cấp, app trừ toàn bộ tồn đã lưu của hộp và ghi khối lượng tịnh cân lại vào **Đang cấp phát**. Nếu hai số khác nhau, kiểm tra đúng hộp, nắp và số cân rồi xác nhận hoặc hủy để cân lại. Phần lệch được ghi riêng. Khi trả, app cộng lượng còn lại vào tồn và chỉ tính lượng đã dùng trong lần cấp đó. Hoàn trả không làm tăng tổng nhập.
 - **Kiểm kê RFID** đối chiếu với các hộp đang trong kho. Chọn **Quét lại** khi chỉ có A trong vùng đọc, sau đó đưa thêm B vào. **Chưa tìm thấy** nghĩa là chưa đọc được EPC trong phiên này. **Ngoài tồn kho** gồm hộp đã đăng ký còn rỗng hoặc đang cấp phát. **Thẻ lạ** là EPC không khớp hồ sơ hiện hành. Kiểm kê không ghi giao dịch hay cập nhật khối lượng.
 
+[Phiếu nhập thủ công 500 kg](../../docs/images/app/nhap-so-lieu.png) · [Lịch sử biến động kho](../../docs/images/app/bien-dong.png) · [Đối chiếu hai thẻ RFID](../../docs/images/app/kiem-ke-du.png)
+
 ### Đọc kết quả
 
 Ví dụ giả định với bì 150 g, cả hộp trước cấp 1.350 g và sau trả 1.020 g. Tiêu hao bằng 1.350 − 1.020 = **330 g**. Tồn tịnh bằng 1.020 − 150 = **870 g**. Với định mức 300 g, phần vượt là **30 g (+10%)**. Nếu số trả thấp hơn bì hoặc cao hơn số lúc cấp, kiểm tra lại hộp và nắp rồi cân lại.
 
 Trên bản R2 có nhận dạng tạ, [quy tắc hiển thị OLED](../../firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c) có thể đưa 1.020 g về 1.000 g. App ghi theo OLED và lưu riêng số USB. Có thể thử quanh 1.380 g trước cấp và 1.050 g sau trả để tránh vùng này. Khi trình diễn, dùng kết quả thực tế.
+
+![Mô phỏng kết quả LSX-001 vượt định mức 30 g, tương đương 10%](../../docs/images/app/doi-soat.png)
 
 ### Tập bằng mô phỏng
 
