@@ -24,7 +24,7 @@ Cân dùng **STM32F103C8T6**, HX711, OLED và đầu đọc UHF RFID **Nation N7
 | RFID | Bật hoặc tắt toàn bộ đầu đọc từ app, giữ lựa chọn cổng. Khi tắt, cân vẫn gửi dữ liệu qua USB. Khi bật, app giới hạn công suất tối đa 15 dBm mỗi cổng. |
 | App | Sáu mục gồm Cân điện tử, Hiệu chuẩn, Kiểm thử, Sản phẩm, Xuất hàng và Cài đặt. Hỗ trợ giao diện sáng/tối và tiếng Việt/Anh. |
 
-> **Khi đánh giá sai số, hãy dùng số đo USB.** N704-OLED kế thừa [quy tắc nhận diện bộ tạ thử R2](firmware/releases/2026-12-20/N704-OLED/firmware/Core/Src/check_display.c). Chẳng hạn, khi nhận diện mốc 6 kg, OLED có thể hiện 6.000 g cho số đo từ 5.940 đến 6.030 g. Khi đó, app ghi vào kho 6.000 g. **Hiệu chuẩn → Đối chiếu** hiển thị số đo USB làm tròn đến 1 g. Dữ liệu kiểm thử vẫn giữ độ phân giải gốc. Bước hiển thị 5 g không bảo đảm sai số ±5 g.
+
 
 <a id="tai-du-an"></a>
 
